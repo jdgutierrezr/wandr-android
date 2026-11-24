@@ -10,7 +10,6 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 
-/** Sends the quest actions saved offline, in order, once there is internet. */
 class QuestSyncWorker(
     context: Context,
     params: WorkerParameters,

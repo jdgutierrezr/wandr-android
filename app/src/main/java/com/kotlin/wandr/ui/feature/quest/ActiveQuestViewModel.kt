@@ -201,10 +201,10 @@ class ActiveQuestViewModel @Inject constructor(
 
     fun onNoticeShown() = _uiState.update { it.copy(notice = null) }
 
+    // multithread
     fun completeObjectiveWithPhoto(questId: String, objectiveId: String, photo: Bitmap) {
         if (_uiState.value.submittingObjectiveId != null) return
         viewModelScope.launch {
-            // compressing on the main thread freezes the screen
             val jpeg = withContext(Dispatchers.Default) { photo.toJpeg() }
             completeObjective(questId, objectiveId, jpeg)
         }
@@ -233,6 +233,7 @@ class ActiveQuestViewModel @Inject constructor(
     }
 }
 
+// cerrar el stream
 private fun Bitmap.toJpeg(): ByteArray = ByteArrayOutputStream().use { out ->
     compress(Bitmap.CompressFormat.JPEG, 85, out)
     out.toByteArray()

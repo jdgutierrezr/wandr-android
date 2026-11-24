@@ -21,6 +21,7 @@ class WorkManagerQuestSyncScheduler @Inject constructor(
     @ApplicationContext private val context: Context,
 ) : QuestSyncScheduler {
 
+    // multithread, cuando haya red sincroniza
     override fun schedule() {
         val request = OneTimeWorkRequestBuilder<QuestSyncWorker>()
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
