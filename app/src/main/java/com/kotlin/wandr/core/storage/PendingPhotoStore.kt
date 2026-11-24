@@ -11,9 +11,7 @@ import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Photos of steps checked offline, kept until they can be uploaded. */
 interface PendingPhotoStore {
-    /** Returns the file name. Fails with [AppError.NoSpace] if the phone is almost full. */
     suspend fun save(jpeg: ByteArray): String
 
     suspend fun read(fileName: String): ByteArray?
@@ -26,7 +24,6 @@ class FilePendingPhotoStore @Inject constructor(
     @ApplicationContext context: Context,
 ) : PendingPhotoStore {
 
-    // private folder: only uninstalling the app removes it
     private val folder = File(context.filesDir, "pending_photos")
 
     override suspend fun save(jpeg: ByteArray): String = withContext(Dispatchers.IO) {

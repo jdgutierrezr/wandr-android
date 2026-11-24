@@ -15,7 +15,6 @@ data class PendingQuestActionEntity(
     val type: String,
     val questId: String,
     val objectiveId: String? = null,
-    /** File name inside the private pending photos folder. */
     val photoFile: String? = null,
     val createdAtMillis: Long,
     val attempts: Int = 0,

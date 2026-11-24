@@ -10,7 +10,6 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** The phone's public gallery. Only used when the user chooses it. */
 interface PhotoGallery {
     suspend fun save(jpeg: ByteArray): Boolean
 }

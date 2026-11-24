@@ -32,6 +32,7 @@ class FileDropoffCache @Inject constructor(
     private val file = File(context.filesDir, FILE_NAME)
     private val json = Json { ignoreUnknownKeys = true }
 
+    // Cache
     @Volatile private var inMemory: CachedDropoff? = null
 
     override suspend fun read(): CachedDropoff? {
@@ -51,7 +52,6 @@ class FileDropoffCache @Inject constructor(
             runCatching {
                 val text = json.encodeToString(CachedDropoff.serializer(), cached)
                 if (context.filesDir.usableSpace < text.length + MIN_FREE_BYTES) return@runCatching
-                // Write to a temporary file first so a crash never leaves half a report
                 val temporary = File(context.filesDir, "$FILE_NAME.tmp")
                 temporary.writeText(text)
                 temporary.renameTo(file)
@@ -68,7 +68,6 @@ class FileDropoffCache @Inject constructor(
     private companion object {
         const val FILE_NAME = "bq8_dropoff_report.json"
 
-        /** Leave at least 5 MB free for the rest of the app and the system. */
         const val MIN_FREE_BYTES = 5L * 1024 * 1024
     }
 }
