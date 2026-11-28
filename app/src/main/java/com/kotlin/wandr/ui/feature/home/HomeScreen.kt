@@ -6,6 +6,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,9 +16,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccessTime
@@ -124,170 +126,153 @@ fun HomeScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
     ) {
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(
-                    horizontal = 20.dp,
-                    vertical = 16.dp,
-                )
-                .padding(bottom = 92.dp)
                 .navigationBarsPadding(),
+            contentPadding = PaddingValues(
+                start = 20.dp,
+                top = 16.dp,
+                end = 20.dp,
+                bottom = 108.dp,
+            ),
         ) {
-
-            // =========================================================
-            // HEADER
-            // =========================================================
-
-            HomeHeader(
-                locationSource = state.locationSource,
-                onRefresh = onRefresh,
-                onOpenProfile = { onSelectTab(MainTab.PROFILE) },
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // =========================================================
-            // OFFLINE
-            // =========================================================
-
-            if (state.isShowingSavedData) {
-                OfflineBanner()
-
-                Spacer(modifier = Modifier.height(16.dp))
-            }
-
-            // =========================================================
-            // ERROR
-            // =========================================================
-
-            if (state.errorMessage != null) {
-                ErrorSection(
-                    message = state.errorMessage,
+            item {
+                HomeHeader(
+                    locationSource = state.locationSource,
                     onRefresh = onRefresh,
+                    onOpenProfile = { onSelectTab(MainTab.PROFILE) },
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(24.dp))
             }
 
-            // =========================================================
-            // LOADING
-            // =========================================================
+            item {
+                if (state.isShowingSavedData) {
+                    OfflineBanner()
 
-            if (state.isLoading && state.allQuests.isEmpty()) {
-                LoadingSection()
-                return@Column
-            }
-
-            // =========================================================
-            // MYSTERY QUEST
-            // =========================================================
-
-            MysteryQuestHeader()
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            MysteryFiltersCard(
-                selectedEnergyLevel = state.selectedEnergyLevel,
-                selectedRadiusKm = state.selectedRadiusKm,
-                onEnergySelected = onEnergySelected,
-                onRadiusSelected = onRadiusSelected,
-            )
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            if (state.isShowingCachedMystery) {
-                Text(
-                    text = "Showing saved Mystery Quest recommendations.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.secondary,
-                    modifier = Modifier.padding(bottom = 8.dp),
-                )
-            }
-
-            if (state.mysteryErrorMessage != null) {
-                Text(
-                    text = state.mysteryErrorMessage,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(bottom = 8.dp),
-                )
-            }
-
-            val mysteryQuest = state.mysteryQuest
-
-            if (mysteryQuest != null) {
-                MysteryQuestCard(
-                    recommendation = mysteryQuest,
-                    revealed = state.isMysteryRevealed,
-                    onReveal = onRevealMystery,
-                    onSkip = onSkipMystery,
-                    onOpenQuest = onOpenQuest,
-                )
-            } else {
-                MysteryEmptyCard(
-                    isLoading = state.isLoadingMystery,
-                    onRetry = onRefresh,
-                )
-            }
-
-            // =========================================================
-            // NEARBY QUESTS
-            // =========================================================
-
-            Spacer(modifier = Modifier.height(34.dp))
-
-            SectionTitle(
-                title = "Nearby quests",
-                subtitle = if (state.quests.isNotEmpty()) {
-                    "${state.quests.size} activities near you"
-                } else {
-                    null
-                },
-            )
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            // Category filters
-            if (state.availableTags.isNotEmpty()) {
-
-                TagFilterRow(
-                    tags = state.availableTags,
-                    selectedTag = state.selectedTag,
-                    onTagSelected = onTagSelected,
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-            }
-
-            // Activities
-            if (state.quests.isEmpty()) {
-
-                EmptyQuestsSection(
-                    hasFilter = state.selectedTag != null,
-                    onClearFilter = {
-                        onTagSelected(null)
-                    },
-                )
-
-            } else {
-
-                state.quests.forEach { quest ->
-
-                    QuestCard(
-                        quest = quest,
-                        onClick = { onOpenQuest(quest.id) },
-                    )
-
-                    Spacer(
-                        modifier = Modifier.height(14.dp)
-                    )
+                    Spacer(modifier = Modifier.height(16.dp))
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            item {
+                if (state.errorMessage != null) {
+                    ErrorSection(
+                        message = state.errorMessage,
+                        onRefresh = onRefresh,
+                    )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
+            }
+
+            if (state.isLoading && state.allQuests.isEmpty()) {
+                item { LoadingSection() }
+            } else {
+                item {
+                    MysteryQuestHeader()
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    MysteryFiltersCard(
+                        selectedEnergyLevel = state.selectedEnergyLevel,
+                        selectedRadiusKm = state.selectedRadiusKm,
+                        onEnergySelected = onEnergySelected,
+                        onRadiusSelected = onRadiusSelected,
+                    )
+
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    if (state.isShowingCachedMystery) {
+                        Text(
+                            text = "Showing saved Mystery Quest recommendations.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.secondary,
+                            modifier = Modifier.padding(bottom = 8.dp),
+                        )
+                    }
+
+                    if (state.mysteryErrorMessage != null) {
+                        Text(
+                            text = state.mysteryErrorMessage,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.padding(bottom = 8.dp),
+                        )
+                    }
+                }
+
+                item {
+                    val mysteryQuest = state.mysteryQuest
+
+                    if (mysteryQuest != null) {
+                        MysteryQuestCard(
+                            recommendation = mysteryQuest,
+                            revealed = state.isMysteryRevealed,
+                            onReveal = onRevealMystery,
+                            onSkip = onSkipMystery,
+                            onOpenQuest = onOpenQuest,
+                        )
+                    } else {
+                        MysteryEmptyCard(
+                            isLoading = state.isLoadingMystery,
+                            onRetry = onRefresh,
+                        )
+                    }
+                }
+
+                item {
+                    Spacer(modifier = Modifier.height(34.dp))
+
+                    SectionTitle(
+                        title = "Nearby quests",
+                        subtitle = if (state.quests.isNotEmpty()) {
+                            "${state.quests.size} activities near you"
+                        } else {
+                            null
+                        },
+                    )
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    // Category filters
+                    if (state.availableTags.isNotEmpty()) {
+
+                        TagFilterRow(
+                            tags = state.availableTags,
+                            selectedTag = state.selectedTag,
+                            onTagSelected = onTagSelected,
+                        )
+
+                        Spacer(modifier = Modifier.height(16.dp))
+                    }
+                }
+
+                if (state.quests.isEmpty()) {
+                    item {
+                        EmptyQuestsSection(
+                            hasFilter = state.selectedTag != null,
+                            onClearFilter = {
+                                onTagSelected(null)
+                            },
+                        )
+                    }
+                } else {
+                    items(state.quests, key = { it.id }) { quest ->
+                        QuestCard(
+                            quest = quest,
+                            onClick = { onOpenQuest(quest.id) },
+                        )
+
+                        Spacer(modifier = Modifier.height(14.dp))
+                    }
+                }
+
+                item {
+                    Spacer(modifier = Modifier.height(24.dp))
+                }
+            }
         }
 
         WandrBottomBar(
