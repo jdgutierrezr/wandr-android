@@ -146,38 +146,13 @@ fun HomeScreen(
             // HEADER
             // =========================================================
 
-            HomeHeader(
-                locationSource = state.locationSource,
-                onRefresh = onRefresh,
-                onOpenProfile = { onSelectTab(MainTab.PROFILE) },
-                unreadNotificationCount = state.unreadNotificationCount,
-                onOpenNotifications = onOpenNotifications,
-            )
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // =========================================================
-            // OFFLINE
-            // =========================================================
-
-            if (state.isShowingSavedData) {
-                OfflineBanner()
-
-                Spacer(modifier = Modifier.height(16.dp))
-            }
-
-            // =========================================================
-            // ERROR
-            // =========================================================
-
-            if (state.errorMessage != null) {
-                ErrorSection(
-                    message = state.errorMessage,
             item {
                 HomeHeader(
                     locationSource = state.locationSource,
                     onRefresh = onRefresh,
                     onOpenProfile = { onSelectTab(MainTab.PROFILE) },
+                    unreadNotificationCount = state.unreadNotificationCount,
+                    onOpenNotifications = onOpenNotifications,
                 )
 
                 Spacer(modifier = Modifier.height(24.dp))
