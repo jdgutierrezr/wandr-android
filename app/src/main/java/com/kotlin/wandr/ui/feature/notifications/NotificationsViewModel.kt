@@ -21,6 +21,8 @@ data class NotificationsUiState(
     val isOffline: Boolean = false,
     val isSaved: Boolean = false,
     val pendingReadCount: Int = 0,
+    val sponsoredNotificationsEnabled: Boolean? = null,
+    val isUpdatingSponsoredPreference: Boolean = false,
     val errorMessage: String? = null,
 ) {
     val unreadCount: Int
@@ -50,6 +52,7 @@ class NotificationsViewModel @Inject constructor(
     init {
         observeNotifications()
         observeConnectivity()
+        loadSponsoredPreference()
         refresh()
     }
 
@@ -171,6 +174,74 @@ class NotificationsViewModel @Inject constructor(
                         )
                     }
                 }
+        }
+    }
+
+    private fun loadSponsoredPreference() {
+
+        viewModelScope.launch {
+
+            repository.isSponsoredNotificationsEnabled()
+                .onSuccess { enabled ->
+
+                    _uiState.update {
+                        it.copy(
+                            sponsoredNotificationsEnabled = enabled,
+                        )
+                    }
+                }
+                .onFailure { error ->
+
+                    _uiState.update {
+                        it.copy(
+                            errorMessage = error.message
+                                ?: "Could not load notification preferences.",
+                        )
+                    }
+                }
+        }
+    }
+
+    fun setSponsoredNotificationsEnabled(
+        enabled: Boolean,
+    ) {
+
+        if (_uiState.value.isUpdatingSponsoredPreference) {
+            return
+        }
+
+        _uiState.update {
+            it.copy(
+                isUpdatingSponsoredPreference = true,
+            )
+        }
+
+        viewModelScope.launch {
+
+            repository.setSponsoredNotificationsEnabled(enabled)
+                .fold(
+
+                    onSuccess = {
+
+                        _uiState.update {
+                            it.copy(
+                                sponsoredNotificationsEnabled = enabled,
+                                isUpdatingSponsoredPreference = false,
+                            )
+                        }
+                    },
+
+                    onFailure = { error ->
+
+                        _uiState.update {
+                            it.copy(
+                                isUpdatingSponsoredPreference = false,
+                                errorMessage = error.message
+                                    ?: "Could not save notification preferences.",
+                            )
+                        }
+                    }
+                )
         }
     }
 

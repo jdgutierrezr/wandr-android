@@ -16,6 +16,7 @@ import kotlinx.coroutines.sync.withLock
 import java.time.Clock
 import javax.inject.Inject
 import javax.inject.Singleton
+import com.kotlin.wandr.data.local.Bq13Preferences
 
 enum class NotificationDataSource {
     NETWORK,
@@ -56,6 +57,12 @@ interface NotificationRepository {
     suspend fun clearCache(
         userId: String,
     )
+
+    suspend fun isSponsoredNotificationsEnabled(): Result<Boolean>
+
+    suspend fun setSponsoredNotificationsEnabled(
+        enabled: Boolean,
+    ): Result<Unit>
 }
 
 @Singleton
@@ -64,6 +71,7 @@ class NotificationRepositoryImpl @Inject constructor(
     private val cache: NotificationCache,
     private val connectivity: ConnectivityObserver,
     private val clock: Clock,
+    private val bq13Preferences: Bq13Preferences,
 ) : NotificationRepository {
 
     private val mutex = Mutex()
@@ -118,6 +126,8 @@ class NotificationRepositoryImpl @Inject constructor(
 
                     fallback = synchronizePendingReads(local)
                 }
+
+                evaluateBq13Notification(userId)
 
                 val notifications =
                     remote.fetchNotifications(userId)
@@ -304,6 +314,70 @@ class NotificationRepositoryImpl @Inject constructor(
         }
 
         return current
+    }
+
+    override suspend fun isSponsoredNotificationsEnabled():
+            Result<Boolean> = safeCall {
+
+        mutex.withLock {
+
+            val userId = remote.currentUserId()
+
+            bq13Preferences.isEnabled(userId)
+        }
+    }
+
+    override suspend fun setSponsoredNotificationsEnabled(
+        enabled: Boolean,
+    ): Result<Unit> = safeCall {
+
+        mutex.withLock {
+
+            val userId = remote.currentUserId()
+
+            bq13Preferences.setEnabled(
+                userId = userId,
+                enabled = enabled,
+            )
+        }
+    }
+
+    private suspend fun evaluateBq13Notification(
+        userId: String,
+    ) {
+
+        if (!connectivity.isOnline()) {
+            return
+        }
+
+        if (!bq13Preferences.canCreateNotification(userId)) {
+            return
+        }
+
+        check(remote.currentUserId() == userId) {
+            "User session changed."
+        }
+
+        try {
+
+            val created =
+                remote.createBq13Notification(userId)
+
+            if (created) {
+
+                bq13Preferences.recordNotificationCreated(
+                    userId
+                )
+            }
+
+        } catch (e: CancellationException) {
+            throw e
+
+        } catch (e: Exception) {
+
+            // BQ13 generation must not prevent
+            // existing notifications from loading.
+        }
     }
 
     private fun applyPendingReads(
