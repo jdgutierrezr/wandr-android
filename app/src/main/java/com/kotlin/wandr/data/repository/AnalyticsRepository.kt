@@ -76,7 +76,7 @@ class AnalyticsRepositoryImpl @Inject constructor(
     }
 
     override suspend fun lowUseCategories() =
-        lowUseCategories(forceRefresh = false)
+        lowUseCategories(forceRefresh = true)
 
     override suspend fun refreshLowUseCategories() =
         lowUseCategories(forceRefresh = true)

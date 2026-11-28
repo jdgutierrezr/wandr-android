@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import com.kotlin.wandr.core.network.ConnectivityObserver
 
 data class LowUseCategoriesUiState(
     val isLoading: Boolean = true,
@@ -24,6 +25,7 @@ data class LowUseCategoriesUiState(
 @HiltViewModel
 class LowUseCategoriesViewModel @Inject constructor(
     private val analyticsRepository: AnalyticsRepository,
+    private val connectivityObserver: ConnectivityObserver,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(LowUseCategoriesUiState())
@@ -32,6 +34,7 @@ class LowUseCategoriesViewModel @Inject constructor(
     private var loadJob: Job? = null
 
     init {
+        observeConnectivity()
         load()
     }
 
@@ -70,5 +73,21 @@ class LowUseCategoriesViewModel @Inject constructor(
 
     fun onErrorShown() = _uiState.update {
         it.copy(errorMessage = null)
+    }
+
+    private fun observeConnectivity() {
+        viewModelScope.launch {
+
+            var wasOnline = connectivityObserver.isOnline()
+
+            connectivityObserver.status.collect { isOnline ->
+
+                if (isOnline && !wasOnline) {
+                    refresh()
+                }
+
+                wasOnline = isOnline
+            }
+        }
     }
 }
