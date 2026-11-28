@@ -1,7 +1,7 @@
 package com.kotlin.wandr.ui.feature.quest
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -14,6 +14,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kotlin.wandr.ui.theme.WandrTheme
@@ -41,7 +43,9 @@ fun QuestDetailSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
-        Column(Modifier.fillMaxHeight(0.9f).navigationBarsPadding()) {
+        // fixed height, a fraction makes it bounce
+        val height = LocalConfiguration.current.screenHeightDp.dp * 0.85f
+        Column(Modifier.height(height).navigationBarsPadding()) {
             QuestDetailBody(state = state, modifier = Modifier.weight(1f))
             if (state.detail != null) {
                 state.errorMessage?.let {
