@@ -24,10 +24,6 @@ import com.kotlin.wandr.ui.components.SectionLabel
 import com.kotlin.wandr.ui.components.WandrTopBar
 import com.kotlin.wandr.ui.theme.WandrTheme
 
-/**
- * Team views (business questions), hidden behind a password. This only keeps them out of the
- * user's way: the password travels inside the APK, so it is not real security.
- */
 @Composable
 fun DeveloperScreen(
     onBack: () -> Unit,
@@ -37,7 +33,6 @@ fun DeveloperScreen(
     onOpenQuestDropoff: () -> Unit,
     onOpenActivityInsights: () -> Unit,
 ) {
-    // Saveable: coming back from a report does not ask for the password again
     var isUnlocked by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(

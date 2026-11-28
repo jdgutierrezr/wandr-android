@@ -16,12 +16,8 @@ import kotlin.math.roundToInt
 private const val TOP_CATEGORIES = 3
 private const val MONTHS_SHOWN = 6
 
-/** Hours and months are always read in Bogota time, the same as on iOS. */
 val STATS_ZONE: ZoneId = ZoneId.of("America/Bogota")
 
-/**
- * @param questPlaces id of the place of each quest, by quest id.
- */
 fun calculateMyStats(
     completions: List<StatsCompletion>,
     questPlaces: Map<String, String>,
@@ -33,7 +29,6 @@ fun calculateMyStats(
     val completed = completions.filter { it.isCompleted }
     val abandoned = completions.size - completed.size
     val dates = completed.mapNotNull { it.completedAt?.atZone(zone) }
-    // Oldest first, needed for the distance
     val visited = completed
         .sortedBy { it.completedAt }
         .mapNotNull { placesById[questPlaces[it.questId]] }
@@ -56,7 +51,6 @@ fun calculateMyStats(
 private fun percent(part: Int, total: Int): Int =
     if (total == 0) 0 else (part * 100.0 / total).roundToInt()
 
-/** Most visited categories first. Ties are sorted by name. */
 private fun topCategories(visited: List<StatsPlace>): List<CategoryShare> =
     visited.groupingBy { it.category }.eachCount().entries
         .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
@@ -72,7 +66,6 @@ private fun timeSlotOf(hour: Int): TimeSlot = when (hour) {
 private fun timeSlotShares(slots: List<TimeSlot>): List<TimeSlotShare> =
     TimeSlot.entries.map { slot -> TimeSlotShare(slot, percent(slots.count { it == slot }, slots.size)) }
 
-/** Months without quests stay with 0, so the chart has no gaps. */
 private fun lastMonths(completedMonths: List<YearMonth>, current: YearMonth): List<MonthCount> {
     val countByMonth = completedMonths.groupingBy { it }.eachCount()
     return (MONTHS_SHOWN - 1 downTo 0).map { monthsAgo ->

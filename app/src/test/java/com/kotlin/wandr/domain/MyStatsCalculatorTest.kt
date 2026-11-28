@@ -12,7 +12,6 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import java.time.Instant
 
-/** The numbers of the "My stats" screen, calculated on the phone. */
 class MyStatsCalculatorTest {
 
     private val now = Instant.parse("2026-11-27T20:00:00Z")
@@ -23,7 +22,6 @@ class MyStatsCalculatorTest {
     private val bar = StatsPlace("bar", "bar", GeoPoint(4.6670, -74.0530))
     private val places = listOf(plazaBolivar, museoDelOro, park, bar)
 
-    /** Quest "q-museo" happens in place "museo", and so on. */
     private val questPlaces = places.associate { "q-${it.id}" to it.id }
 
     private fun done(place: String, at: String) = StatsCompletion("q-$place", true, Instant.parse(at))
@@ -63,7 +61,6 @@ class MyStatsCalculatorTest {
 
     @Test
     fun `hours are read in Bogota time`() {
-        // 16:30 UTC is 11:30 in Bogota: morning, not afternoon
         val result = stats(done("plaza", "2026-11-01T16:30:00Z"))
 
         assertEquals(TimeSlot.MORNING, result.mainTimeSlot)
@@ -72,10 +69,10 @@ class MyStatsCalculatorTest {
     @Test
     fun `time slots change at 6, 12 and 18`() {
         val result = stats(
-            done("plaza", "2026-11-01T11:00:00Z"), // 06:00 morning
-            done("museo", "2026-11-01T17:00:00Z"), // 12:00 afternoon
-            done("park", "2026-11-01T22:59:00Z"), //  17:59 afternoon
-            done("bar", "2026-11-01T23:00:00Z"), //   18:00 night
+            done("plaza", "2026-11-01T11:00:00Z"),
+            done("museo", "2026-11-01T17:00:00Z"),
+            done("park", "2026-11-01T22:59:00Z"),
+            done("bar", "2026-11-01T23:00:00Z"),
         )
 
         assertEquals(TimeSlot.AFTERNOON, result.mainTimeSlot)
@@ -92,9 +89,8 @@ class MyStatsCalculatorTest {
     @Test
     fun `shows the last six months with zeros and ignores older ones`() {
         val result = stats(
-            done("plaza", "2026-01-10T15:00:00Z"), // too old
+            done("plaza", "2026-01-10T15:00:00Z"),
             done("museo", "2026-07-10T15:00:00Z"),
-            // 03:00 UTC on November 1st is still October in Bogota
             done("park", "2026-11-01T03:00:00Z"),
         )
 
@@ -113,7 +109,6 @@ class MyStatsCalculatorTest {
 
     @Test
     fun `distance follows the order in which the quests were completed`() {
-        // Given in the wrong order on purpose: plaza → museo → plaza is about 605 m twice
         val secondPlaza = StatsCompletion("q-plaza-2", true, Instant.parse("2026-11-03T15:00:00Z"))
         val result = calculateMyStats(
             listOf(

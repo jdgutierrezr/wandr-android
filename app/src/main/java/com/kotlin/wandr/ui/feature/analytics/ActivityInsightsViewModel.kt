@@ -22,9 +22,7 @@ import javax.inject.Inject
 data class ActivityInsightsUiState(
     val isLoading: Boolean = true,
     val report: ActivityInsights? = null,
-    /** True when [report] is the copy saved on the phone. */
     val isShowingSaved: Boolean = false,
-    /** Set only when there is nothing to show. */
     val errorMessage: String? = null,
 )
 
@@ -41,7 +39,6 @@ class ActivityInsightsViewModel @Inject constructor(
 
     init {
         load()
-        // Eventual connectivity: update by itself when the connection returns
         connectivity.status.drop(1).filter { it }.onEach { load() }.launchIn(viewModelScope)
     }
 

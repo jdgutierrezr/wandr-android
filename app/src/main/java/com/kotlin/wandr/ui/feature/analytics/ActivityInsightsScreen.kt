@@ -203,7 +203,6 @@ private fun ComparisonCard(inactive: GroupSummary, active: GroupSummary) {
     }
 }
 
-/** Width of the Inactive and Active columns, so the titles and numbers line up. */
 private val ValueColumnWidth = 72.dp
 
 @Composable
@@ -246,7 +245,6 @@ private fun InsightsCard(content: @Composable () -> Unit) {
     }
 }
 
-/** "student" → "Student". */
 private fun CommonValue?.label(): String =
     this?.value?.replaceFirstChar { it.uppercase() } ?: "—"
 

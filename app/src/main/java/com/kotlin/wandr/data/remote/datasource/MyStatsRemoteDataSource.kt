@@ -9,12 +9,10 @@ import io.github.jan.supabase.postgrest.query.Columns
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** The three independent queries behind "My stats". */
 @Singleton
 class MyStatsRemoteDataSource @Inject constructor(
     private val supabase: SupabaseClient,
 ) {
-    /** The user filter is needed: the security rules also let us read the rows of friends. */
     suspend fun finishedCompletions(): List<StatsCompletionDto> =
         supabase.from("quest_completions")
             .select(Columns.raw("quest_id, status, completed_at")) {

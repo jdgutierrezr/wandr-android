@@ -5,7 +5,6 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Local storage: remembers that an app open still has to be sent to the server. */
 interface PendingOpenStore {
     var isPending: Boolean
 }
