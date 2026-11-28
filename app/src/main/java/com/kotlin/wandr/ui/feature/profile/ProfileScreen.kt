@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
@@ -34,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -88,6 +88,7 @@ fun ProfileRoute(
     onSelectTab: (MainTab) -> Unit,
     onOpenMyStats: () -> Unit,
     onOpenPhotoJournal: () -> Unit = {},
+    onOpenCompletedQuests: () -> Unit = {},
     onOpenDeveloperView: () -> Unit,
     onOpenSponsoredQuest: () -> Unit = {},
     viewModel: ProfileViewModel = hiltViewModel(),
@@ -119,6 +120,7 @@ fun ProfileRoute(
         onSelectTab = onSelectTab,
         onOpenMyStats = onOpenMyStats,
         onOpenPhotoJournal = onOpenPhotoJournal,
+        onOpenCompletedQuests = onOpenCompletedQuests,
         onOpenDeveloperView = onOpenDeveloperView,
         onOpenSponsoredQuest = onOpenSponsoredQuest,
     )
@@ -134,6 +136,7 @@ fun ProfileScreen(
     onSelectTab: (MainTab) -> Unit,
     onOpenMyStats: () -> Unit = {},
     onOpenPhotoJournal: () -> Unit = {},
+    onOpenCompletedQuests: () -> Unit = {},
     onOpenDeveloperView: () -> Unit = {},
     onOpenSponsoredQuest: () -> Unit = {},
     todayIndex: Int = LocalDate.now(BOGOTA).dayOfWeek.value - 1,
@@ -214,20 +217,26 @@ fun ProfileScreen(
                     onClick = onOpenSponsoredQuest,
                 )
             }
-            item { SectionHeader(title = "Completed quests", count = "${state.history.size}") }
-            if (state.history.isEmpty()) {
-                item {
-                    Text(
-                        "Finish a quest and it will show up here.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = WandrTheme.colors.textSecondary,
-                    )
-                }
-            } else {
-                items(state.history, key = { "${it.questId}-${it.completedAt}" }) { CompletedQuestRow(it) }
+            item {
+                EntryCard(
+                    icon = Icons.Outlined.PhotoCamera,
+                    title = "Photo journal",
+                    subtitle = "Your quest proofs and most documented categories",
+                    onClick = onOpenPhotoJournal,
+                )
             }
-
-            item { PhotoJournalEntry(onClick = onOpenPhotoJournal) }
+            item {
+                EntryCard(
+                    icon = Icons.Rounded.CheckCircle,
+                    title = "Completed quests",
+                    subtitle = when (val count = state.history.size) {
+                        0 -> "Finish a quest and it will show up here"
+                        1 -> "1 quest finished"
+                        else -> "$count quests finished"
+                    },
+                    onClick = onOpenCompletedQuests,
+                )
+            }
 
             item { LinkButton(text = "Developer view", onClick = onOpenDeveloperView) }
         }
@@ -282,17 +291,17 @@ private fun SponsoredQuestOpportunityCard(
 }
 
 @Composable
-private fun PhotoJournalEntry(onClick: () -> Unit) {
+private fun EntryCard(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
     WandrCard(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(WandrTheme.spacing.md),
         ) {
-            IconCircle(icon = Icons.Outlined.PhotoCamera, size = 48.dp)
+            IconCircle(icon = icon, size = 48.dp)
             Column(Modifier.weight(1f)) {
-                Text("Photo journal", style = MaterialTheme.typography.titleMedium)
+                Text(title, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "Your quest proofs and most documented categories",
+                    subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = WandrTheme.colors.textSecondary,
                 )
@@ -303,8 +312,8 @@ private fun PhotoJournalEntry(onClick: () -> Unit) {
 }
 
 @Composable
-private fun CompletedQuestRow(item: QuestHistoryItem) {
-    WandrCard(modifier = Modifier.fillMaxWidth()) {
+internal fun CompletedQuestRow(item: QuestHistoryItem, onClick: (() -> Unit)? = null) {
+    WandrCard(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(WandrTheme.spacing.md),
