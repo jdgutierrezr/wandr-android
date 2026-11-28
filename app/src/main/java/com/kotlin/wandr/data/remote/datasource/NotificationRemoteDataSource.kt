@@ -36,6 +36,31 @@ class NotificationRemoteDataSource @Inject constructor(
         ).decodeAs<Boolean>()
     }
 
+    suspend fun markAsReadBatch(
+        userId: String,
+        notificationIds: Set<String>,
+    ) {
+
+        if (notificationIds.isEmpty()) {
+            return
+        }
+
+        check(currentUserId() == userId) {
+            "User session changed."
+        }
+
+        supabase.from("notifications")
+            .update({
+                set("read_status", true)
+            }) {
+                filter {
+                    eq("user_id", userId)
+                    eq("read_status", false)
+                    isIn("id", notificationIds.toList())
+                }
+            }
+    }
+
     suspend fun fetchNotifications(
         userId: String,
     ): List<NotificationDto> {
