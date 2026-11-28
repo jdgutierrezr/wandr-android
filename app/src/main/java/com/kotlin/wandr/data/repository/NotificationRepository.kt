@@ -17,6 +17,8 @@ import java.time.Clock
 import javax.inject.Inject
 import javax.inject.Singleton
 import com.kotlin.wandr.data.local.Bq13Preferences
+import android.util.Log
+import kotlin.time.TimeSource
 
 enum class NotificationDataSource {
     NETWORK,
@@ -273,6 +275,8 @@ class NotificationRepositoryImpl @Inject constructor(
         }
     }
 
+
+
     private suspend fun synchronizePendingReads(
         entry: NotificationCacheEntry,
     ): NotificationCacheEntry {
@@ -281,40 +285,66 @@ class NotificationRepositoryImpl @Inject constructor(
             return entry
         }
 
+        val start = TimeSource.Monotonic.markNow()
+
+        val initialPendingCount =
+            entry.pendingReadIds.size
+
+        var requestCount = 0
+        var successfulUpdates = 0
+
         var current = entry
 
-        for (notificationId in entry.pendingReadIds) {
+        check(remote.currentUserId() == entry.userId) {
+            "User session changed."
+        }
+
+        try {
+
+            requestCount++
+
+            remote.markAsReadBatch(
+                userId = entry.userId,
+                notificationIds = entry.pendingReadIds,
+            )
 
             check(remote.currentUserId() == entry.userId) {
                 "User session changed."
             }
 
-            try {
-
-                remote.markAsRead(
-                    userId = entry.userId,
-                    notificationId = notificationId,
-                )
-
-            } catch (e: CancellationException) {
-                throw e
-
-            } catch (e: Exception) {
-
-                // Keep failed updates pending for retry.
-                break
-            }
-
-            current = current.copy(
-                pendingReadIds =
-                    current.pendingReadIds - notificationId,
+            val synchronized = entry.copy(
+                pendingReadIds = emptySet(),
             )
 
-            cache.write(current)
+            cache.write(synchronized)
+
+            current = synchronized
+
+            successfulUpdates = initialPendingCount
+
+        } catch (e: CancellationException) {
+
+            throw e
+
+        } catch (e: Exception) {
+
+            // Preserve pending updates for a future retry.
         }
+
+        Log.d(
+            "BQ13_PERFORMANCE",
+            "strategy=AFTER " +
+                    "pending=$initialPendingCount " +
+                    "requests=$requestCount " +
+                    "successful=$successfulUpdates " +
+                    "remaining=${current.pendingReadIds.size} " +
+                    "duration_ms=${start.elapsedNow().inWholeMilliseconds}"
+        )
 
         return current
     }
+
+
 
     override suspend fun isSponsoredNotificationsEnabled():
             Result<Boolean> = safeCall {

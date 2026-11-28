@@ -17,6 +17,8 @@ import java.time.Clock
 import java.time.Duration
 import javax.inject.Inject
 import javax.inject.Singleton
+import android.util.Log
+import kotlin.time.TimeSource
 
 @Serializable
 data class NotificationCacheEntry(
@@ -79,14 +81,59 @@ class FileNotificationCache @Inject constructor(
         }
     }
 
+
+
     override suspend fun readLocal(
         userId: String,
-    ): NotificationCacheEntry? =
-        withContext(Dispatchers.IO) {
+    ): NotificationCacheEntry? {
+
+        val start = TimeSource.Monotonic.markNow()
+
+        // 1. Try the latest locally persisted entry in memory.
+        val cached = mutex.withLock {
+            memoryCache[userId]
+        }
+
+        if (cached != null && cached.userId == userId) {
+
+            Log.d(
+                "BQ13_CACHE_PERFORMANCE",
+                "strategy=AFTER " +
+                        "source=MEMORY " +
+                        "notifications=${cached.notifications.size} " +
+                        "disk_reads=0 " +
+                        "deserializations=0 " +
+                        "duration_us=${start.elapsedNow().inWholeMicroseconds}"
+            )
+
+            return cached
+        }
+
+        // 2. Read persistent storage only on a memory cache miss.
+        return withContext(Dispatchers.IO) {
 
             mutex.withLock {
 
+                // Recheck after acquiring the lock.
+                val existing = memoryCache[userId]
+
+                if (existing != null && existing.userId == userId) {
+
+                    Log.d(
+                        "BQ13_CACHE_PERFORMANCE",
+                        "strategy=AFTER " +
+                                "source=MEMORY " +
+                                "notifications=${existing.notifications.size} " +
+                                "disk_reads=0 " +
+                                "deserializations=0 " +
+                                "duration_us=${start.elapsedNow().inWholeMicroseconds}"
+                    )
+
+                    return@withLock existing
+                }
+
                 try {
+
                     val file = cacheFile(userId)
 
                     if (!file.exists()) {
@@ -105,6 +152,16 @@ class FileNotificationCache @Inject constructor(
 
                     memoryCache[userId] = entry
 
+                    Log.d(
+                        "BQ13_CACHE_PERFORMANCE",
+                        "strategy=AFTER " +
+                                "source=DISK " +
+                                "notifications=${entry.notifications.size} " +
+                                "disk_reads=1 " +
+                                "deserializations=1 " +
+                                "duration_us=${start.elapsedNow().inWholeMicroseconds}"
+                    )
+
                     entry
 
                 } catch (e: CancellationException) {
@@ -114,6 +171,9 @@ class FileNotificationCache @Inject constructor(
                 }
             }
         }
+    }
+
+
 
     override suspend fun write(
         entry: NotificationCacheEntry,
