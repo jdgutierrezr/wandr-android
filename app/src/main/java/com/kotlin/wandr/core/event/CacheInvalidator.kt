@@ -2,6 +2,7 @@ package com.kotlin.wandr.core.event
 
 import com.kotlin.wandr.core.di.ApplicationScope
 import com.kotlin.wandr.data.local.WandrDatabase
+import com.kotlin.wandr.data.repository.PhotoJournalRepository
 import com.kotlin.wandr.data.repository.ProfileRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -17,6 +18,7 @@ class CacheInvalidator @Inject constructor(
     private val eventBus: AppEventBus,
     private val profileRepository: ProfileRepository,
     private val database: WandrDatabase,
+    private val photoJournal: PhotoJournalRepository,
     @ApplicationScope private val scope: CoroutineScope,
 ) {
     private val started = AtomicBoolean(false)
@@ -29,7 +31,11 @@ class CacheInvalidator @Inject constructor(
             .launchIn(scope)
 
         eventBus.subscribe<AppEvent.SignedOut>()
-            .onEach { withContext(Dispatchers.IO) { database.clearAllTables() } }
+            .onEach {
+                withContext(Dispatchers.IO) { database.clearAllTables() }
+                // the photos are private: nothing stays after logging out
+                photoJournal.clear()
+            }
             .launchIn(scope)
     }
 }

@@ -5,6 +5,7 @@ import com.kotlin.wandr.core.event.AppEvent
 import com.kotlin.wandr.core.event.AppEventBus
 import com.kotlin.wandr.core.event.CacheInvalidator
 import com.kotlin.wandr.data.local.WandrDatabase
+import com.kotlin.wandr.data.repository.PhotoJournalRepository
 import com.kotlin.wandr.data.repository.ProfileRepository
 import com.kotlin.wandr.domain.model.Tier
 import io.mockk.coEvery
@@ -38,12 +39,14 @@ class EventBusAndCacheInvalidatorTest {
             val profileRepository = mockk<ProfileRepository>()
             coEvery { profileRepository.refreshAll() } returns Result.success(Unit)
             val database = mockk<WandrDatabase>(relaxed = true)
-            CacheInvalidator(bus, profileRepository, database, backgroundScope).start()
+            val photoJournal = mockk<PhotoJournalRepository>(relaxed = true)
+            CacheInvalidator(bus, profileRepository, database, photoJournal, backgroundScope).start()
 
             bus.publish(AppEvent.QuestCompleted("q1", 100, 2, Tier.BOGOTA_SCOUT, 1, emptyList()))
             coVerify(exactly = 1) { profileRepository.refreshAll() }
 
             bus.publish(AppEvent.SignedOut)
             verify(timeout = 2_000, exactly = 1) { database.clearAllTables() }
+            coVerify(timeout = 2_000, exactly = 1) { photoJournal.clear() }
         }
 }

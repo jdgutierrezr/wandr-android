@@ -13,6 +13,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.LocalFireDepartment
@@ -47,6 +49,7 @@ import com.kotlin.wandr.domain.model.WeeklyQuests
 import com.kotlin.wandr.ui.components.AchievementCard
 import com.kotlin.wandr.ui.components.Avatar
 import com.kotlin.wandr.ui.components.BadgeStyle
+import com.kotlin.wandr.ui.components.IconCircle
 import com.kotlin.wandr.ui.components.LinkButton
 import com.kotlin.wandr.ui.components.MainTab
 import com.kotlin.wandr.ui.components.MilestoneCard
@@ -85,6 +88,7 @@ fun ProfileRoute(
     onOpenLoadTime: (() -> Unit)? = null,
     onOpenStepResponse: (() -> Unit)? = null,
     onOpenLowUseCategories: (() -> Unit)? = null,
+    onOpenPhotoJournal: () -> Unit = {},
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -116,6 +120,7 @@ fun ProfileRoute(
         onOpenLoadTime = onOpenLoadTime,
         onOpenStepResponse = onOpenStepResponse,
         onOpenLowUseCategories = onOpenLowUseCategories,
+        onOpenPhotoJournal = onOpenPhotoJournal,
     )
 }
 
@@ -131,6 +136,7 @@ fun ProfileScreen(
     onOpenLoadTime: (() -> Unit)? = null,
     onOpenStepResponse: (() -> Unit)? = null,
     onOpenLowUseCategories: (() -> Unit)? = null,
+    onOpenPhotoJournal: () -> Unit = {},
     todayIndex: Int = LocalDate.now(BOGOTA).dayOfWeek.value - 1,
 ) {
     val profile = state.profile
@@ -216,6 +222,8 @@ fun ProfileScreen(
                 items(state.history, key = { "${it.questId}-${it.completedAt}" }) { CompletedQuestRow(it) }
             }
 
+            item { PhotoJournalEntry(onClick = onOpenPhotoJournal) }
+
             // Internal tool, only in debug builds (same idea as "Design system (debug)" on Login)
             if (onOpenTeamAnalytics != null) {
                 item { LinkButton(text = "Team analytics · BQ8 funnel (debug)", onClick = onOpenTeamAnalytics) }
@@ -234,6 +242,27 @@ fun ProfileScreen(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun PhotoJournalEntry(onClick: () -> Unit) {
+    WandrCard(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(WandrTheme.spacing.md),
+        ) {
+            IconCircle(icon = Icons.Outlined.PhotoCamera, size = 48.dp)
+            Column(Modifier.weight(1f)) {
+                Text("Photo journal", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "Your quest proofs and most documented categories",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = WandrTheme.colors.textSecondary,
+                )
+            }
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = WandrTheme.colors.textSecondary)
         }
     }
 }
