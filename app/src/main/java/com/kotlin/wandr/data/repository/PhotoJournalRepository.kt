@@ -60,7 +60,9 @@ class PhotoJournalRepositoryImpl @Inject constructor(
     }
 
     override suspend fun links(photos: List<JournalPhoto>, online: Boolean): Map<String, PhotoLink> = coroutineScope {
-        val onDisk = photos.map { photo -> async { photo.path to images.isOnDisk(photo.path) } }
+        // older rows (seed data) keep a full URL instead of a storage path
+        val (direct, stored) = photos.partition { it.path.startsWith("http") }
+        val onDisk = stored.map { photo -> async { photo.path to images.isOnDisk(photo.path) } }
             .awaitAll()
             .toMap()
         // sign only what is missing, in one request
@@ -70,13 +72,14 @@ class PhotoJournalRepositoryImpl @Inject constructor(
         } else {
             emptyMap()
         }
-        photos.associate { photo ->
-            val cached = onDisk[photo.path] == true
-            photo.path to PhotoLink(
-                url = if (cached) CACHED_URL + photo.path else signed[photo.path],
-                onDisk = cached,
-            )
-        }
+        direct.associate { it.path to PhotoLink(url = it.path, onDisk = false) } +
+            stored.associate { photo ->
+                val cached = onDisk[photo.path] == true
+                photo.path to PhotoLink(
+                    url = if (cached) CACHED_URL + photo.path else signed[photo.path],
+                    onDisk = cached,
+                )
+            }
     }
 
     override suspend fun clear() {

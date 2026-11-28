@@ -11,6 +11,7 @@ import com.kotlin.wandr.data.repository.TelemetryRepository
 import com.kotlin.wandr.domain.model.JournalPhoto
 import com.kotlin.wandr.domain.model.PhotoJournal
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -109,7 +110,10 @@ class PhotoJournalViewModel @Inject constructor(
 
     private suspend fun updateLinks(online: Boolean) {
         val photos = _uiState.value.journal?.photos ?: return
-        val links = repository.links(photos, online)
+        // a photo that can't be linked shows an icon, it never closes the screen
+        val links = runCatching { repository.links(photos, online) }
+            .onFailure { if (it is CancellationException) throw it }
+            .getOrDefault(photos.associate { it.path to PhotoLink(url = null, onDisk = false) })
         _uiState.update { it.copy(links = links) }
     }
 

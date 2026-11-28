@@ -41,9 +41,8 @@ class EventBusAndCacheInvalidatorTest {
             coEvery { profileRepository.refreshAll() } returns Result.success(Unit)
             val database = mockk<WandrDatabase>(relaxed = true)
             val photoJournal = mockk<PhotoJournalRepository>(relaxed = true)
-            CacheInvalidator(bus, profileRepository, database, photoJournal, backgroundScope).start()
             val myStatsCache = mockk<MyStatsCache>(relaxed = true)
-            CacheInvalidator(bus, profileRepository, database, myStatsCache, backgroundScope).start()
+            CacheInvalidator(bus, profileRepository, database, photoJournal, myStatsCache, backgroundScope).start()
 
             bus.publish(AppEvent.QuestCompleted("q1", 100, 2, Tier.BOGOTA_SCOUT, 1, emptyList()))
             coVerify(exactly = 1) { profileRepository.refreshAll() }

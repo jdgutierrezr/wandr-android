@@ -8,7 +8,9 @@ import com.kotlin.wandr.core.error.appError
 import com.kotlin.wandr.core.location.LocationProvider
 import com.kotlin.wandr.core.location.UserLocation
 import com.kotlin.wandr.core.network.ConnectivityObserver
+import com.kotlin.wandr.core.storage.CameraPhoto
 import com.kotlin.wandr.core.storage.PhotoGallery
+import java.io.File
 import com.kotlin.wandr.core.strategy.Resource
 import com.kotlin.wandr.data.repository.AnalyticsRepository
 import com.kotlin.wandr.data.repository.QuestRepository
@@ -200,6 +202,24 @@ class ActiveQuestViewModel @Inject constructor(
     fun dismissUnsavedPhoto() = _uiState.update { it.copy(unsavedPhoto = null) }
 
     fun onNoticeShown() = _uiState.update { it.copy(notice = null) }
+
+    fun completeObjectiveWithPhotoFile(questId: String, objectiveId: String, path: String) {
+        if (_uiState.value.submittingObjectiveId != null) return
+        viewModelScope.launch {
+            // decode, shrink, rotate and compress: all of it off the main thread
+            val jpeg = withContext(Dispatchers.Default) {
+                val file = File(path)
+                val photo = runCatching { CameraPhoto.decode(file) }.getOrNull()
+                file.delete()
+                photo?.toJpeg()
+            }
+            if (jpeg == null) {
+                _uiState.update { it.copy(errorMessage = "The photo could not be read. Please take it again") }
+            } else {
+                completeObjective(questId, objectiveId, jpeg)
+            }
+        }
+    }
 
     fun completeObjectiveWithPhoto(questId: String, objectiveId: String, photo: Bitmap) {
         if (_uiState.value.submittingObjectiveId != null) return

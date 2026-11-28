@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.BrokenImage
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Collections
 import androidx.compose.material.icons.rounded.Refresh
@@ -39,7 +40,9 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -214,6 +217,7 @@ private fun JournalGrid(
             PhotoCell(
                 photo = photo,
                 link = state.links[photo.path],
+                isOffline = state.isOffline,
                 imageLoader = imageLoader,
                 onClick = { onOpenPhoto(photo) },
                 onPhotoLoaded = onPhotoLoaded,
@@ -313,6 +317,7 @@ private fun CategoryChips(journal: PhotoJournal, selected: String?, onSelect: (S
 private fun PhotoCell(
     photo: JournalPhoto,
     link: PhotoLink?,
+    isOffline: Boolean,
     imageLoader: ImageLoader,
     onClick: () -> Unit,
     onPhotoLoaded: (Long, String, Boolean, String) -> Unit,
@@ -327,16 +332,29 @@ private fun PhotoCell(
             .clickable(onClick = onClick),
     ) {
         when {
-            url != null -> AsyncImage(
-                model = rememberMeasuredRequest(photo.path, url, PhotoJournalImages.THUMBNAIL_PX, "thumbnail", onPhotoLoaded),
-                imageLoader = imageLoader,
-                contentDescription = photo.questTitle,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
+            url != null -> {
+                var failed by remember(url) { mutableStateOf(false) }
+                var loading by remember(url) { mutableStateOf(true) }
+                AsyncImage(
+                    model = rememberMeasuredRequest(photo.path, url, PhotoJournalImages.THUMBNAIL_PX, "thumbnail", onPhotoLoaded),
+                    imageLoader = imageLoader,
+                    contentDescription = photo.questTitle,
+                    contentScale = ContentScale.Crop,
+                    onLoading = { loading = true },
+                    onSuccess = { loading = false },
+                    onError = { failed = true; loading = false },
+                    modifier = Modifier.fillMaxSize(),
+                )
+                if (failed) {
+                    Icon(Icons.Rounded.BrokenImage, contentDescription = "Photo not available", tint = WandrTheme.colors.textSecondary)
+                } else if (loading) {
+                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                }
+            }
             link == null -> CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
             // not on the phone and no internet
-            else -> Icon(Icons.Rounded.CloudOff, contentDescription = "Available when you're online", tint = WandrTheme.colors.textSecondary)
+            isOffline -> Icon(Icons.Rounded.CloudOff, contentDescription = "Available when you're online", tint = WandrTheme.colors.textSecondary)
+            else -> Icon(Icons.Rounded.BrokenImage, contentDescription = "Photo not available", tint = WandrTheme.colors.textSecondary)
         }
     }
 }

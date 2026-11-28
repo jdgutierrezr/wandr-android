@@ -35,7 +35,7 @@ class PhotoJournalImages @Inject constructor(
         .build()
 
     suspend fun isOnDisk(path: String): Boolean = withContext(Dispatchers.IO) {
-        loader.diskCache?.openSnapshot(path)?.use { true } ?: false
+        runCatching { loader.diskCache?.openSnapshot(path)?.use { true } ?: false }.getOrDefault(false)
     }
 
     suspend fun clear() {
