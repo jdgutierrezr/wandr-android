@@ -31,6 +31,7 @@ import com.kotlin.wandr.ui.feature.analytics.LoadTimeRoute
 import com.kotlin.wandr.ui.feature.analytics.QuestDropoffRoute
 import com.kotlin.wandr.ui.feature.analytics.StepResponseRoute
 import com.kotlin.wandr.ui.feature.analytics.LowUseCategoriesRoute
+import com.kotlin.wandr.ui.feature.journal.PhotoJournalRoute
 import com.kotlin.wandr.ui.feature.quest.ActiveQuestRoute
 import com.kotlin.wandr.ui.feature.quest.ActiveQuestsRoute
 import com.kotlin.wandr.ui.feature.quest.QuestDetailRoute
@@ -109,6 +110,9 @@ data object StepResponseDestination
 
 @Serializable
 data object LowUseCategoriesDestination
+
+@Serializable
+data object PhotoJournalDestination
 
 // =============================================================
 // NAV HOST
@@ -284,6 +288,51 @@ fun WandrNavHost(
                     navController.navigate(MyStatsDestination)
                 },
 
+                onOpenTeamAnalytics =
+                    if (BuildConfig.DEBUG) {
+                        {
+                            navController.navigate(
+                                QuestDropoffDestination
+                            )
+                        }
+                    } else {
+                        null
+                    },
+
+                onOpenLoadTime =
+                    if (BuildConfig.DEBUG) {
+                        {
+                            navController.navigate(
+                                LoadTimeDestination
+                            )
+                        }
+                    } else {
+                        null
+                    },
+
+                onOpenStepResponse =
+                    if (BuildConfig.DEBUG) {
+                        {
+                            navController.navigate(
+                                StepResponseDestination
+                            )
+                        }
+                    } else {
+                        null
+                    },
+                onOpenLowUseCategories =
+                    if (BuildConfig.DEBUG) {
+                        {
+                            navController.navigate(
+                                LowUseCategoriesDestination
+                            )
+                        }
+                    } else {
+                        null
+                    },
+
+                onOpenPhotoJournal = {
+                    navController.navigate(PhotoJournalDestination)
                 onOpenDeveloperView = {
                     navController.navigate(DeveloperDestination)
                 },
@@ -434,6 +483,10 @@ fun WandrNavHost(
                     )
                 },
             )
+        }
+
+        composable<PhotoJournalDestination> {
+            PhotoJournalRoute(onBack = { navController.popBackStack() })
         }
 
         composable<LowUseCategoriesDestination> {

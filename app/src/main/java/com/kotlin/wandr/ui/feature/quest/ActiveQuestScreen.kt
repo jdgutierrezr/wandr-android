@@ -7,6 +7,9 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
+import com.kotlin.wandr.core.storage.CameraPhoto
+import java.io.File
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -67,7 +70,9 @@ import com.kotlin.wandr.ui.components.WandrProgressBar
 import com.kotlin.wandr.ui.components.WandrTopBar
 import com.kotlin.wandr.ui.components.XpBadge
 import com.kotlin.wandr.ui.theme.WandrTheme
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.Instant
 
 /**
@@ -95,14 +100,33 @@ fun ActiveQuestRoute(
     var abandonRequested by rememberSaveable { mutableStateOf(false) }
     // Step waiting for its photo while the camera is open
     var photoObjectiveId by rememberSaveable { mutableStateOf<String?>(null) }
+    var photoPath by rememberSaveable { mutableStateOf<String?>(null) }
 
-    val takePhoto = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { bitmap ->
+    // full size photo, written by the camera app into a temporary file
+    val takePhoto = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { saved ->
         val objectiveId = photoObjectiveId
+        val path = photoPath
         photoObjectiveId = null
-        if (bitmap != null && objectiveId != null) {
-            viewModel.completeObjectiveWithPhoto(questId, objectiveId, bitmap)
+        photoPath = null
+        if (objectiveId != null && path != null) {
+            if (saved) viewModel.completeObjectiveWithPhotoFile(questId, objectiveId, path)
+            else File(path).delete()
         }
     }
+
+    // photo picker: no storage permission needed, the user only shares the photo they pick
+    val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        val objectiveId = photoObjectiveId
+        photoObjectiveId = null
+        if (uri != null && objectiveId != null) {
+            scope.launch {
+                val file = withContext(Dispatchers.IO) { CameraPhoto.copyFrom(context, uri) }
+                if (file != null) viewModel.completeObjectiveWithPhotoFile(questId, objectiveId, file.path)
+            }
+        }
+    }
+    // step that asked "camera or gallery?"
+    var photoSourceFor by remember { mutableStateOf<String?>(null) }
 
     val quest = state.quests.firstOrNull { it.questId == questId }
 
@@ -155,8 +179,7 @@ fun ActiveQuestRoute(
         onBack = onBack,
         onCheckObjective = { objective ->
             if (objective.requiresPhoto) {
-                photoObjectiveId = objective.id
-                takePhoto.launch(null)
+                photoSourceFor = objective.id
             } else {
                 viewModel.completeObjective(questId, objective.id)
             }
@@ -177,6 +200,30 @@ fun ActiveQuestRoute(
         onSavePhotoToGallery = viewModel::savePhotoToGallery,
         onDismissUnsavedPhoto = viewModel::dismissUnsavedPhoto,
     )
+
+    photoSourceFor?.let { objectiveId ->
+        AlertDialog(
+            onDismissRequest = { photoSourceFor = null },
+            title = { Text("Add your photo proof") },
+            text = { Text("Take a new photo or choose one from your gallery.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    photoSourceFor = null
+                    val file = CameraPhoto.newFile(context)
+                    photoObjectiveId = objectiveId
+                    photoPath = file.path
+                    takePhoto.launch(CameraPhoto.uriFor(context, file))
+                }) { Text("Take photo") }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    photoSourceFor = null
+                    photoObjectiveId = objectiveId
+                    pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                }) { Text("Choose from gallery") }
+            },
+        )
+    }
 
     if (askToAbandon) {
         AlertDialog(

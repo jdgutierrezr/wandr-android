@@ -4,6 +4,7 @@ import com.kotlin.wandr.core.error.AppError
 import com.kotlin.wandr.core.error.AppException
 import com.kotlin.wandr.data.local.CachedDropoff
 import com.kotlin.wandr.data.local.DropoffCache
+import com.kotlin.wandr.data.local.LowUseCategoriesCache
 import com.kotlin.wandr.data.remote.datasource.AnalyticsRemoteDataSource
 import com.kotlin.wandr.data.remote.dto.QuestDropoffDto
 import com.kotlin.wandr.data.repository.AnalyticsRepositoryImpl
@@ -39,7 +40,7 @@ class AnalyticsRepositoryTest {
     private val remote = mockk<AnalyticsRemoteDataSource>()
     private val cache = FakeDropoffCache()
     private val clock = FakeClock(now = 1_000_000)
-    private val repository = AnalyticsRepositoryImpl(remote, cache, clock)
+    private val repository = AnalyticsRepositoryImpl(remote, cache, mockk<LowUseCategoriesCache>(relaxed = true), clock)
 
     private fun row(abandons: Int) = QuestDropoffDto("q1", "Quest q1", 3, 1, "Step 1", abandons)
 
@@ -79,14 +80,15 @@ class AnalyticsRepositoryTest {
 
     @Test
     fun `offline it returns the last copy marked as stale`() = runTest {
-        cache.saved = CachedDropoff(savedAtMillis = 0, rows = listOf(row(2)))
+        val savedAt = clock.now - AnalyticsRepositoryImpl.MAX_AGE_MS
+        cache.saved = CachedDropoff(savedAtMillis = savedAt, rows = listOf(row(2)))
         coEvery { remote.questDropoff() } throws IOException("no network")
 
         val report = repository.questDropoff().getOrThrow()
 
         assertEquals(2, report.totalAbandoned)
         assertTrue(report.isStale)
-        assertEquals(0L, report.updatedAtMillis)
+        assertEquals(savedAt, report.updatedAtMillis)
     }
 
     @Test
