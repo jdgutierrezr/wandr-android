@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import com.kotlin.wandr.core.event.AppEvent
 import com.kotlin.wandr.core.event.AppEventBus
 import com.kotlin.wandr.core.event.CacheInvalidator
+import com.kotlin.wandr.data.local.MyStatsCache
 import com.kotlin.wandr.data.local.WandrDatabase
 import com.kotlin.wandr.data.repository.PhotoJournalRepository
 import com.kotlin.wandr.data.repository.ProfileRepository
@@ -41,6 +42,8 @@ class EventBusAndCacheInvalidatorTest {
             val database = mockk<WandrDatabase>(relaxed = true)
             val photoJournal = mockk<PhotoJournalRepository>(relaxed = true)
             CacheInvalidator(bus, profileRepository, database, photoJournal, backgroundScope).start()
+            val myStatsCache = mockk<MyStatsCache>(relaxed = true)
+            CacheInvalidator(bus, profileRepository, database, myStatsCache, backgroundScope).start()
 
             bus.publish(AppEvent.QuestCompleted("q1", 100, 2, Tier.BOGOTA_SCOUT, 1, emptyList()))
             coVerify(exactly = 1) { profileRepository.refreshAll() }
@@ -48,5 +51,6 @@ class EventBusAndCacheInvalidatorTest {
             bus.publish(AppEvent.SignedOut)
             verify(timeout = 2_000, exactly = 1) { database.clearAllTables() }
             coVerify(timeout = 2_000, exactly = 1) { photoJournal.clear() }
+            coVerify(timeout = 2_000, exactly = 1) { myStatsCache.clear() }
         }
 }

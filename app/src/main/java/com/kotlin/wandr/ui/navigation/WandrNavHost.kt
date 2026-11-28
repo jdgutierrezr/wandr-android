@@ -17,6 +17,7 @@ import com.kotlin.wandr.ui.feature.auth.LoginRoute
 import com.kotlin.wandr.ui.feature.auth.SignUpRoute
 import com.kotlin.wandr.ui.feature.events.ExploreRoute
 import com.kotlin.wandr.ui.feature.home.HomeRoute
+import com.kotlin.wandr.ui.feature.profile.MyStatsRoute
 import com.kotlin.wandr.ui.feature.profile.ProfileRoute
 import com.kotlin.wandr.ui.components.map.WandrMap
 import com.kotlin.wandr.ui.feature.map.MapRoute
@@ -58,6 +59,9 @@ data object MapDestination
 
 @Serializable
 data object ProfileDestination
+
+@Serializable
+data object MyStatsDestination
 
 
 // =============================================================
@@ -258,6 +262,10 @@ fun WandrNavHost(
                     navController.openTab(tab)
                 },
 
+                onOpenMyStats = {
+                    navController.navigate(MyStatsDestination)
+                },
+
                 onOpenTeamAnalytics =
                     if (BuildConfig.DEBUG) {
                         {
@@ -387,6 +395,10 @@ fun WandrNavHost(
 
         composable<LoadTimeDestination> {
             LoadTimeRoute(onBack = { navController.popBackStack() })
+        }
+
+        composable<MyStatsDestination> {
+            MyStatsRoute(onBack = { navController.popBackStack() })
         }
 
         composable<StepResponseDestination> {
