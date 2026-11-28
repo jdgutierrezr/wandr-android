@@ -64,6 +64,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import com.kotlin.wandr.ui.components.OfflineNotice
 import com.kotlin.wandr.ui.components.CoverImage
 import com.kotlin.wandr.ui.feature.quest.QuestDetailSheet
 import com.kotlin.wandr.ui.theme.WandrTheme
@@ -1160,69 +1161,7 @@ private fun MysteryEmptyCard(
 
 @Composable
 private fun OfflineBanner() {
-
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-
-        colors = CardDefaults.cardColors(
-            containerColor =
-                WandrTheme.colors.successContainer,
-        ),
-
-        shape =
-            MaterialTheme.shapes.medium,
-    ) {
-
-        Row(
-            modifier =
-                Modifier.padding(
-                    WandrTheme.spacing.md
-                ),
-
-            verticalAlignment =
-                Alignment.CenterVertically,
-        ) {
-
-            Box(
-                modifier = Modifier
-                    .size(10.dp)
-                    .clip(CircleShape)
-                    .background(
-                        WandrTheme.colors.success
-                    ),
-            )
-
-            Spacer(
-                modifier = Modifier.width(
-                    WandrTheme.spacing.md
-                )
-            )
-
-            Column {
-
-                Text(
-                    text = "You're offline",
-
-                    style =
-                        MaterialTheme.typography.titleSmall,
-
-                    color =
-                        MaterialTheme.colorScheme.onSurface,
-                )
-
-                Text(
-                    text =
-                        "Showing your saved activities",
-
-                    style =
-                        MaterialTheme.typography.bodySmall,
-
-                    color =
-                        WandrTheme.colors.textSecondary,
-                )
-            }
-        }
-    }
+    OfflineNotice("You're offline. Showing your saved activities")
 }
 
 
