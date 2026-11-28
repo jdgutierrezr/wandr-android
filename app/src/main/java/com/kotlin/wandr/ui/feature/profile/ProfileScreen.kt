@@ -80,6 +80,7 @@ private val BOGOTA = ZoneId.of("America/Bogota")
 fun ProfileRoute(
     onSignedOut: () -> Unit,
     onSelectTab: (MainTab) -> Unit,
+    onOpenMyStats: () -> Unit,
     onOpenActivityInsights: () -> Unit,
     /** Debug builds only: opens the BQ8 abandonment funnel (internal team analytics). */
     onOpenTeamAnalytics: (() -> Unit)? = null,
@@ -113,6 +114,7 @@ fun ProfileRoute(
         onRetryStreak = viewModel::loadStreak,
         onSignOut = viewModel::signOut,
         onSelectTab = onSelectTab,
+        onOpenMyStats = onOpenMyStats,
         onOpenActivityInsights = onOpenActivityInsights,
         onOpenTeamAnalytics = onOpenTeamAnalytics,
         onOpenLoadTime = onOpenLoadTime,
@@ -129,6 +131,7 @@ fun ProfileScreen(
     onRetryStreak: () -> Unit,
     onSignOut: () -> Unit,
     onSelectTab: (MainTab) -> Unit,
+    onOpenMyStats: () -> Unit = {},
     onOpenActivityInsights: () -> Unit = {},
     onOpenTeamAnalytics: (() -> Unit)? = null,
     onOpenLoadTime: (() -> Unit)? = null,
@@ -176,6 +179,7 @@ fun ProfileScreen(
                 item { ProfileHeader(profile) }
             }
             item { StatsRow(profile, streak) }
+            item { SecondaryButton(text = "My stats", onClick = onOpenMyStats) }
             if (profile != null) {
                 item {
                     MilestoneCard(
