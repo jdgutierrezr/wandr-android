@@ -65,6 +65,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.kotlin.wandr.ui.components.OfflineNotice
+import com.kotlin.wandr.ui.components.isOfflineError
 import com.kotlin.wandr.ui.components.CoverImage
 import com.kotlin.wandr.ui.feature.quest.QuestDetailSheet
 import com.kotlin.wandr.ui.theme.WandrTheme
@@ -168,7 +169,13 @@ fun HomeScreen(
             }
 
             item {
-                if (state.errorMessage != null) {
+                if (isOfflineError(state.errorMessage)) {
+                    if (!state.isShowingSavedData) {
+                        OfflineNotice("You're offline. Some content may not be available")
+
+                        Spacer(modifier = Modifier.height(16.dp))
+                    }
+                } else if (state.errorMessage != null) {
                     ErrorSection(
                         message = state.errorMessage,
                         onRefresh = onRefresh,

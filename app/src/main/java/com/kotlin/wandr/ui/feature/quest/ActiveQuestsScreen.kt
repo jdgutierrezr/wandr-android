@@ -56,6 +56,7 @@ fun ActiveQuestsScreen(state: ActiveQuestUiState, onSelectTab: (MainTab) -> Unit
         when {
             state.isLoading && state.quests.isEmpty() -> Centered(padding) { CircularProgressIndicator() }
             state.quests.isEmpty() -> Centered(padding) {
+                if (state.isOffline) OfflineNotice("Offline · showing saved progress")
                 Image(
                     painter = painterResource(R.drawable.wandr_bear_coffee),
                     contentDescription = null,
@@ -73,7 +74,7 @@ fun ActiveQuestsScreen(state: ActiveQuestUiState, onSelectTab: (MainTab) -> Unit
                 verticalArrangement = Arrangement.spacedBy(WandrTheme.spacing.md),
                 modifier = Modifier.fillMaxSize().padding(padding),
             ) {
-                if (state.isShowingSavedData) {
+                if (state.isShowingSavedData || state.isOffline) {
                     item { OfflineNotice("Offline · showing saved progress") }
                 }
                 items(state.quests, key = { it.questId }) { quest ->
