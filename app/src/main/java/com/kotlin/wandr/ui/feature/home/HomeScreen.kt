@@ -64,12 +64,14 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import com.kotlin.wandr.ui.components.OfflineNotice
+import com.kotlin.wandr.ui.components.isOfflineError
 import com.kotlin.wandr.ui.components.CoverImage
 import com.kotlin.wandr.ui.feature.quest.QuestDetailSheet
 import com.kotlin.wandr.ui.theme.WandrTheme
 import com.kotlin.wandr.ui.components.MainTab
 import com.kotlin.wandr.ui.components.WandrBottomBar
-
+import androidx.compose.material.icons.outlined.NotificationsNone
 
 // =============================================================
 // ROUTE
@@ -80,6 +82,7 @@ fun HomeRoute(
     viewModel: HomeViewModel = hiltViewModel(),
     onSelectTab: (MainTab) -> Unit = {},
     onOpenTracker: (questId: String) -> Unit = {},
+    onOpenNotifications: () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var openQuestId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -94,6 +97,7 @@ fun HomeRoute(
         onSkipMystery = viewModel::skipMysteryQuest,
         onSelectTab = onSelectTab,
         onOpenQuest = { openQuestId = it },
+        onOpenNotifications = onOpenNotifications,
     )
 
     openQuestId?.let { id ->
@@ -120,6 +124,7 @@ fun HomeScreen(
     onSkipMystery: () -> Unit,
     onSelectTab: (MainTab) -> Unit = {},
     onOpenQuest: (String) -> Unit = {},
+    onOpenNotifications: () -> Unit = {},
 ) {
     Box(
         modifier = Modifier
@@ -138,11 +143,18 @@ fun HomeScreen(
                 bottom = 108.dp,
             ),
         ) {
+
+            // =========================================================
+            // HEADER
+            // =========================================================
+
             item {
                 HomeHeader(
                     locationSource = state.locationSource,
                     onRefresh = onRefresh,
                     onOpenProfile = { onSelectTab(MainTab.PROFILE) },
+                    unreadNotificationCount = state.unreadNotificationCount,
+                    onOpenNotifications = onOpenNotifications,
                 )
 
                 Spacer(modifier = Modifier.height(24.dp))
@@ -157,7 +169,13 @@ fun HomeScreen(
             }
 
             item {
-                if (state.errorMessage != null) {
+                if (isOfflineError(state.errorMessage)) {
+                    if (!state.isShowingSavedData) {
+                        OfflineNotice("You're offline. Some content may not be available")
+
+                        Spacer(modifier = Modifier.height(16.dp))
+                    }
+                } else if (state.errorMessage != null) {
                     ErrorSection(
                         message = state.errorMessage,
                         onRefresh = onRefresh,
@@ -293,6 +311,8 @@ private fun HomeHeader(
     locationSource: UserLocation.Source?,
     onRefresh: () -> Unit,
     onOpenProfile: () -> Unit,
+    unreadNotificationCount: Int,
+    onOpenNotifications: () -> Unit,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -358,6 +378,45 @@ private fun HomeHeader(
                 modifier = Modifier.size(26.dp),
                 tint = MaterialTheme.colorScheme.primary,
             )
+        }
+
+        IconButton(
+            onClick = onOpenNotifications,
+        ) {
+
+            Box(
+                modifier = Modifier.size(28.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+
+                Icon(
+                    imageVector = Icons.Outlined.NotificationsNone,
+
+                    contentDescription =
+                        if (unreadNotificationCount > 0) {
+                            "Notifications, $unreadNotificationCount unread"
+                        } else {
+                            "Notifications"
+                        },
+
+                    modifier = Modifier.size(28.dp),
+
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+
+                if (unreadNotificationCount > 0) {
+
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .size(9.dp)
+                            .background(
+                                color = MaterialTheme.colorScheme.error,
+                                shape = CircleShape,
+                            ),
+                    )
+                }
+            }
         }
 
         IconButton(
@@ -1084,69 +1143,7 @@ private fun MysteryEmptyCard(
 
 @Composable
 private fun OfflineBanner() {
-
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-
-        colors = CardDefaults.cardColors(
-            containerColor =
-                WandrTheme.colors.successContainer,
-        ),
-
-        shape =
-            MaterialTheme.shapes.medium,
-    ) {
-
-        Row(
-            modifier =
-                Modifier.padding(
-                    WandrTheme.spacing.md
-                ),
-
-            verticalAlignment =
-                Alignment.CenterVertically,
-        ) {
-
-            Box(
-                modifier = Modifier
-                    .size(10.dp)
-                    .clip(CircleShape)
-                    .background(
-                        WandrTheme.colors.success
-                    ),
-            )
-
-            Spacer(
-                modifier = Modifier.width(
-                    WandrTheme.spacing.md
-                )
-            )
-
-            Column {
-
-                Text(
-                    text = "You're offline",
-
-                    style =
-                        MaterialTheme.typography.titleSmall,
-
-                    color =
-                        MaterialTheme.colorScheme.onSurface,
-                )
-
-                Text(
-                    text =
-                        "Showing your saved activities",
-
-                    style =
-                        MaterialTheme.typography.bodySmall,
-
-                    color =
-                        WandrTheme.colors.textSecondary,
-                )
-            }
-        }
-    }
+    OfflineNotice("You're offline. Showing your saved activities")
 }
 
 

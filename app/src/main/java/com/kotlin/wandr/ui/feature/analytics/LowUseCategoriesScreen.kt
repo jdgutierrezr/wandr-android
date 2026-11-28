@@ -28,6 +28,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kotlin.wandr.domain.model.LowUseCategory
 import com.kotlin.wandr.domain.model.LowUseCategoriesReport
+import com.kotlin.wandr.ui.components.OfflineNotice
 import com.kotlin.wandr.ui.components.BadgeStyle
 import com.kotlin.wandr.ui.components.SectionLabel
 import com.kotlin.wandr.ui.components.StatusBadge
@@ -132,14 +133,11 @@ fun LowUseCategoriesScreen(
                 }
                 item {
                     report.updatedAtMillis?.let { updatedAt ->
-                        StatusBadge(
-                            text = if (report.isStale) {
-                                "Offline · saved copy from ${updatedAt.asLowUseTime()}"
-                            } else {
-                                "Updated at ${updatedAt.asLowUseTime()}"
-                            },
-                            style = BadgeStyle.Neutral,
-                        )
+                        if (report.isStale) {
+                            OfflineNotice("Offline · saved copy from ${updatedAt.asLowUseTime()}")
+                        } else {
+                            StatusBadge(text = "Updated at ${updatedAt.asLowUseTime()}", style = BadgeStyle.Neutral)
+                        }
                     }
                 }
                 item {
@@ -193,14 +191,11 @@ private fun LowUseCategoriesContent(
 
         item {
             report.updatedAtMillis?.let { updatedAt ->
-                StatusBadge(
-                    text = if (report.isStale) {
-                        "Offline · saved copy from ${updatedAt.asLowUseTime()}"
-                    } else {
-                        "Updated at ${updatedAt.asLowUseTime()}"
-                    },
-                    style = BadgeStyle.Neutral,
-                )
+                if (report.isStale) {
+                    OfflineNotice("Offline · saved copy from ${updatedAt.asLowUseTime()}")
+                } else {
+                    StatusBadge(text = "Updated at ${updatedAt.asLowUseTime()}", style = BadgeStyle.Neutral)
+                }
             }
         }
 

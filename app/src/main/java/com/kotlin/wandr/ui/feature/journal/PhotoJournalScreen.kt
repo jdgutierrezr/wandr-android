@@ -62,6 +62,7 @@ import com.kotlin.wandr.data.repository.PhotoLink
 import com.kotlin.wandr.domain.model.CategoryStat
 import com.kotlin.wandr.domain.model.JournalPhoto
 import com.kotlin.wandr.domain.model.PhotoJournal
+import com.kotlin.wandr.ui.components.OfflineNotice
 import com.kotlin.wandr.ui.components.BadgeStyle
 import com.kotlin.wandr.ui.components.SecondaryButton
 import com.kotlin.wandr.ui.components.SectionLabel
@@ -200,11 +201,7 @@ private fun JournalGrid(
     ) {
         if (state.isOffline) {
             fullRow {
-                StatusBadge(
-                    text = "You're offline. Showing your journal saved on ${journal.savedAtMillis.asDateTime()}",
-                    style = BadgeStyle.Neutral,
-                    icon = Icons.Rounded.CloudOff,
-                )
+                OfflineNotice("You're offline. Showing your journal saved on ${journal.savedAtMillis.asDateTime()}")
             }
         }
         if (state.isSlow) fullRow { SlowNotice() }

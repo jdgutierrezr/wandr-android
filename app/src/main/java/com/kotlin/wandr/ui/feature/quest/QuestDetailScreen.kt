@@ -42,7 +42,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kotlin.wandr.domain.model.QuestDetail
 import com.kotlin.wandr.domain.model.QuestObjective
-import com.kotlin.wandr.ui.components.BadgeStyle
+import com.kotlin.wandr.ui.components.OfflineNotice
 import com.kotlin.wandr.ui.components.CoverImage
 import com.kotlin.wandr.ui.components.MetaText
 import com.kotlin.wandr.ui.components.ObjectiveItem
@@ -193,7 +193,7 @@ internal fun QuestDetailBody(state: QuestDetailUiState, modifier: Modifier = Mod
         modifier = modifier.fillMaxSize(),
     ) {
         if (state.isShowingSavedData) {
-            item { StatusBadge(text = "Offline · showing saved data", style = BadgeStyle.Neutral) }
+            item { OfflineNotice("Offline · showing saved data") }
         }
         item {
             CoverImage(

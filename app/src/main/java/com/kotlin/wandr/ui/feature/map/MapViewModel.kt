@@ -32,6 +32,7 @@ data class MapUiState(
     val markers: List<MapMarker> = emptyList(),
     val radiusKm: Double = QuestRepository.DEFAULT_RADIUS_KM,
     val isShowingSavedData: Boolean = false,
+    val isOffline: Boolean = false,
     val errorMessage: String? = null,
 )
 
@@ -79,6 +80,7 @@ class MapViewModel @Inject constructor(
             .launchIn(viewModelScope)
 
         connectivity.status.drop(1).filter { it }.onEach { refresh() }.launchIn(viewModelScope)
+        connectivity.status.onEach { online -> _uiState.update { it.copy(isOffline = !online) } }.launchIn(viewModelScope)
     }
 
     fun setRadius(radiusKm: Double) {

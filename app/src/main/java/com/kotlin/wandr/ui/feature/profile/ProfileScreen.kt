@@ -46,9 +46,9 @@ import com.kotlin.wandr.domain.model.StreakSummary
 import com.kotlin.wandr.domain.model.Tier
 import com.kotlin.wandr.domain.model.UserProfile
 import com.kotlin.wandr.domain.model.WeeklyQuests
+import com.kotlin.wandr.ui.components.OfflineNotice
 import com.kotlin.wandr.ui.components.AchievementCard
 import com.kotlin.wandr.ui.components.Avatar
-import com.kotlin.wandr.ui.components.BadgeStyle
 import com.kotlin.wandr.ui.components.IconCircle
 import com.kotlin.wandr.ui.components.LinkButton
 import com.kotlin.wandr.ui.components.MainTab
@@ -336,7 +336,7 @@ private val COMPLETED_DATE = DateTimeFormatter.ofPattern("MMM d, yyyy · HH:mm",
 
 @Composable
 private fun SavedDataBanner() {
-    StatusBadge(text = "Offline · showing saved data", style = BadgeStyle.Neutral)
+    OfflineNotice("Offline · showing saved data")
 }
 
 @Composable

@@ -56,6 +56,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.kotlin.wandr.domain.model.Event
 import com.kotlin.wandr.domain.model.Quest
+import com.kotlin.wandr.ui.components.OfflineNotice
+import com.kotlin.wandr.ui.components.isOfflineError
 import com.kotlin.wandr.ui.components.CoverImage
 import com.kotlin.wandr.ui.components.MainTab
 import com.kotlin.wandr.ui.components.QuestRow
@@ -247,16 +249,17 @@ fun ExploreScreen(
             item {
                 if (state.isShowingSavedData) {
                     Spacer(Modifier.height(18.dp))
-                    Text(
-                        "Showing saved activities",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = WandrTheme.colors.textSecondary,
-                    )
+                    OfflineNotice("Offline · showing saved activities")
                 }
             }
 
             item {
-                if (state.errorMessage != null) {
+                if (isOfflineError(state.errorMessage)) {
+                    if (!state.isShowingSavedData) {
+                        Spacer(Modifier.height(18.dp))
+                        OfflineNotice("You're offline. Some content may not be available")
+                    }
+                } else if (state.errorMessage != null) {
                     Spacer(Modifier.height(10.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(

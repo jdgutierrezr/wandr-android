@@ -64,6 +64,10 @@ import com.kotlin.wandr.data.local.SponsoredQuestCache
 import com.kotlin.wandr.data.local.FileSponsoredQuestCache
 import com.kotlin.wandr.data.repository.SponsoredQuestRepository
 import com.kotlin.wandr.data.repository.SponsoredQuestRepositoryImpl
+import com.kotlin.wandr.data.local.NotificationCache
+import com.kotlin.wandr.data.local.FileNotificationCache
+import com.kotlin.wandr.data.repository.NotificationRepository
+import com.kotlin.wandr.data.repository.NotificationRepositoryImpl
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -129,4 +133,6 @@ abstract class RepositoryModule {
     @Binds abstract fun bindHomePreferencesRepository(impl: HomePreferencesRepositoryImpl): HomePreferencesRepository
     @Binds abstract fun bindSponsoredQuestCache(impl: FileSponsoredQuestCache, ): SponsoredQuestCache
     @Binds abstract fun bindSponsoredQuestRepository(impl: SponsoredQuestRepositoryImpl, ): SponsoredQuestRepository
+    @Binds abstract fun bindNotificationCache(impl: FileNotificationCache, ): NotificationCache
+    @Binds abstract fun bindNotificationRepository(impl: NotificationRepositoryImpl, ): NotificationRepository
 }

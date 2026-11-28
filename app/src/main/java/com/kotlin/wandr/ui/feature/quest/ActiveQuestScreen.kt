@@ -57,6 +57,7 @@ import com.kotlin.wandr.domain.model.Place
 import com.kotlin.wandr.domain.model.QuestObjective
 import com.kotlin.wandr.domain.model.StepRisk
 import com.kotlin.wandr.ui.components.LinkButton
+import com.kotlin.wandr.ui.components.OfflineNotice
 import com.kotlin.wandr.ui.components.BadgeStyle
 import com.kotlin.wandr.ui.components.DangerButton
 import com.kotlin.wandr.ui.components.IconCircle
@@ -310,7 +311,7 @@ fun ActiveQuestScreen(
                 modifier = Modifier.fillMaxSize().padding(padding),
             ) {
                 if (isShowingSavedData) {
-                    item { StatusBadge(text = "Offline · your progress is saved on the phone", style = BadgeStyle.Neutral) }
+                    item { OfflineNotice("Offline · your progress is saved on the phone") }
                 }
                 if (quest.objectives.any { it.id in pendingObjectiveIds }) {
                     item { StatusBadge(text = "Pending sync · it will be sent when you're online", style = BadgeStyle.Neutral) }

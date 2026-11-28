@@ -46,6 +46,8 @@ import com.kotlin.wandr.core.location.LocationProvider
 import com.kotlin.wandr.core.location.UserLocation
 import com.kotlin.wandr.domain.model.GeoPoint
 import com.kotlin.wandr.domain.model.Quest
+import com.kotlin.wandr.ui.components.OfflineNotice
+import com.kotlin.wandr.ui.components.isOfflineError
 import com.kotlin.wandr.ui.components.QuestRow
 import com.kotlin.wandr.ui.components.WandrChip
 import com.kotlin.wandr.ui.components.MainTab
@@ -88,7 +90,7 @@ fun MapRoute(
         if (!hasPermission) permissionLauncher.launch(LOCATION_PERMISSIONS)
     }
     LaunchedEffect(state.errorMessage) {
-        state.errorMessage?.let {
+        state.errorMessage?.takeUnless(::isOfflineError)?.let {
             snackbarHostState.showSnackbar(it)
             viewModel.onErrorShown()
         }
@@ -164,7 +166,12 @@ fun MapScreen(
                 if (state.isLoading) CircularProgressIndicator(Modifier.align(Alignment.Center))
             }
 
-            if (state.isShowingSavedData) Notice("No internet connection. Showing saved quests")
+            if (state.isShowingSavedData || state.isOffline) {
+                OfflineNotice(
+                    if (state.isShowingSavedData) "No internet connection. Showing saved quests" else "No internet connection",
+                    Modifier.padding(horizontal = WandrTheme.spacing.screen, vertical = WandrTheme.spacing.sm),
+                )
+            }
             when (state.userLocation?.source) {
                 UserLocation.Source.FALLBACK -> Notice("Location unavailable. Showing quests around the center of Bogotá")
                 UserLocation.Source.LAST_KNOWN -> Notice("Using your last known location")

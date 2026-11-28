@@ -24,9 +24,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kotlin.wandr.R
 import com.kotlin.wandr.domain.model.ActiveQuest
-import com.kotlin.wandr.ui.components.BadgeStyle
+import com.kotlin.wandr.ui.components.OfflineNotice
 import com.kotlin.wandr.ui.components.MainTab
-import com.kotlin.wandr.ui.components.StatusBadge
 import com.kotlin.wandr.ui.components.WandrBottomBar
 import com.kotlin.wandr.ui.components.WandrCard
 import com.kotlin.wandr.ui.components.WandrProgressBar
@@ -57,6 +56,7 @@ fun ActiveQuestsScreen(state: ActiveQuestUiState, onSelectTab: (MainTab) -> Unit
         when {
             state.isLoading && state.quests.isEmpty() -> Centered(padding) { CircularProgressIndicator() }
             state.quests.isEmpty() -> Centered(padding) {
+                if (state.isOffline) OfflineNotice("Offline · showing saved progress")
                 Image(
                     painter = painterResource(R.drawable.wandr_bear_coffee),
                     contentDescription = null,
@@ -74,8 +74,8 @@ fun ActiveQuestsScreen(state: ActiveQuestUiState, onSelectTab: (MainTab) -> Unit
                 verticalArrangement = Arrangement.spacedBy(WandrTheme.spacing.md),
                 modifier = Modifier.fillMaxSize().padding(padding),
             ) {
-                if (state.isShowingSavedData) {
-                    item { StatusBadge(text = "Offline · showing saved progress", style = BadgeStyle.Neutral) }
+                if (state.isShowingSavedData || state.isOffline) {
+                    item { OfflineNotice("Offline · showing saved progress") }
                 }
                 items(state.quests, key = { it.questId }) { quest ->
                     ActiveQuestCard(quest, onClick = { onOpenQuest(quest.questId) })
