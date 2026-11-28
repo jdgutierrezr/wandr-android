@@ -68,6 +68,9 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.outlined.Campaign
+import androidx.compose.material.icons.outlined.ChevronRight
 
 /** The backend counts days in Bogota time, so "today" must too. */
 private val BOGOTA = ZoneId.of("America/Bogota")
@@ -82,6 +85,7 @@ fun ProfileRoute(
     onSelectTab: (MainTab) -> Unit,
     onOpenMyStats: () -> Unit,
     onOpenDeveloperView: () -> Unit,
+    onOpenSponsoredQuest: () -> Unit = {},
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -111,6 +115,7 @@ fun ProfileRoute(
         onSelectTab = onSelectTab,
         onOpenMyStats = onOpenMyStats,
         onOpenDeveloperView = onOpenDeveloperView,
+        onOpenSponsoredQuest = onOpenSponsoredQuest,
     )
 }
 
@@ -124,6 +129,7 @@ fun ProfileScreen(
     onSelectTab: (MainTab) -> Unit,
     onOpenMyStats: () -> Unit = {},
     onOpenDeveloperView: () -> Unit = {},
+    onOpenSponsoredQuest: () -> Unit = {},
     todayIndex: Int = LocalDate.now(BOGOTA).dayOfWeek.value - 1,
 ) {
     val profile = state.profile
@@ -197,6 +203,11 @@ fun ProfileScreen(
                 state.streakFailed -> item { StreakErrorCard(onRetry = onRetryStreak) }
             }
 
+            item {
+                SponsoredQuestOpportunityCard(
+                    onClick = onOpenSponsoredQuest,
+                )
+            }
             item { SectionHeader(title = "Completed quests", count = "${state.history.size}") }
             if (state.history.isEmpty()) {
                 item {
@@ -211,6 +222,53 @@ fun ProfileScreen(
             }
 
             item { LinkButton(text = "Developer view", onClick = onOpenDeveloperView) }
+        }
+    }
+}
+
+@Composable
+private fun SponsoredQuestOpportunityCard(
+    onClick: () -> Unit,
+) {
+    WandrCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Campaign,
+                contentDescription = null,
+                modifier = Modifier.size(28.dp),
+                tint = MaterialTheme.colorScheme.primary,
+            )
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text = "Sponsored Quest Opportunities",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+
+                Text(
+                    text = "Find users for sponsored quests",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = WandrTheme.colors.textSecondary,
+                )
+            }
+
+            Icon(
+                imageVector = Icons.Outlined.ChevronRight,
+                contentDescription = null,
+                tint = WandrTheme.colors.textSecondary,
+            )
         }
     }
 }

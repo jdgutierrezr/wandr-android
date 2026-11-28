@@ -56,6 +56,10 @@ import kotlinx.serialization.json.Json
 import javax.inject.Singleton
 import com.kotlin.wandr.data.local.FileLowUseCategoriesCache
 import com.kotlin.wandr.data.local.LowUseCategoriesCache
+import com.kotlin.wandr.data.local.SponsoredQuestCache
+import com.kotlin.wandr.data.local.FileSponsoredQuestCache
+import com.kotlin.wandr.data.repository.SponsoredQuestRepository
+import com.kotlin.wandr.data.repository.SponsoredQuestRepositoryImpl
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -117,4 +121,6 @@ abstract class RepositoryModule {
     @Binds abstract fun bindQuestRepository(impl: QuestRepositoryImpl): QuestRepository
     @Binds abstract fun bindTelemetryRepository(impl: TelemetryRepositoryImpl): TelemetryRepository
     @Binds abstract fun bindHomePreferencesRepository(impl: HomePreferencesRepositoryImpl): HomePreferencesRepository
+    @Binds abstract fun bindSponsoredQuestCache(impl: FileSponsoredQuestCache, ): SponsoredQuestCache
+    @Binds abstract fun bindSponsoredQuestRepository(impl: SponsoredQuestRepositoryImpl, ): SponsoredQuestRepository
 }

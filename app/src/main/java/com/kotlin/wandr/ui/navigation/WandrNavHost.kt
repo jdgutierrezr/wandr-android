@@ -34,6 +34,7 @@ import com.kotlin.wandr.ui.feature.session.SessionViewModel
 import com.kotlin.wandr.ui.feature.session.SplashRoute
 import com.kotlin.wandr.domain.model.SessionState
 import kotlinx.serialization.Serializable
+import com.kotlin.wandr.ui.feature.sponsoredquest.SponsoredQuestRoute
 
 
 // =============================================================
@@ -64,6 +65,8 @@ data object ProfileDestination
 @Serializable
 data object MyStatsDestination
 
+@Serializable
+data object SponsoredQuestDestination
 
 // =============================================================
 // QUEST / PROGRESS
@@ -276,6 +279,10 @@ fun WandrNavHost(
                 onOpenDeveloperView = {
                     navController.navigate(DeveloperDestination)
                 },
+
+                onOpenSponsoredQuest = {
+                    navController.navigate(SponsoredQuestDestination)
+                },
             )
         }
 
@@ -367,6 +374,19 @@ fun WandrNavHost(
 
         composable<MyStatsDestination> {
             MyStatsRoute(onBack = { navController.popBackStack() })
+        }
+
+        composable<SponsoredQuestDestination> {
+            SponsoredQuestRoute(
+                onBack = {
+                    navController.popBackStack()
+                },
+                onOpenQuest = { questId ->
+                    navController.navigate(
+                        QuestDetailDestination(questId)
+                    )
+                },
+            )
         }
 
         composable<DeveloperDestination> {
