@@ -288,51 +288,10 @@ fun WandrNavHost(
                     navController.navigate(MyStatsDestination)
                 },
 
-                onOpenTeamAnalytics =
-                    if (BuildConfig.DEBUG) {
-                        {
-                            navController.navigate(
-                                QuestDropoffDestination
-                            )
-                        }
-                    } else {
-                        null
-                    },
-
-                onOpenLoadTime =
-                    if (BuildConfig.DEBUG) {
-                        {
-                            navController.navigate(
-                                LoadTimeDestination
-                            )
-                        }
-                    } else {
-                        null
-                    },
-
-                onOpenStepResponse =
-                    if (BuildConfig.DEBUG) {
-                        {
-                            navController.navigate(
-                                StepResponseDestination
-                            )
-                        }
-                    } else {
-                        null
-                    },
-                onOpenLowUseCategories =
-                    if (BuildConfig.DEBUG) {
-                        {
-                            navController.navigate(
-                                LowUseCategoriesDestination
-                            )
-                        }
-                    } else {
-                        null
-                    },
-
                 onOpenPhotoJournal = {
                     navController.navigate(PhotoJournalDestination)
+                },
+
                 onOpenDeveloperView = {
                     navController.navigate(DeveloperDestination)
                 },
