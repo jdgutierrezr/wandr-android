@@ -32,6 +32,8 @@ import com.kotlin.wandr.core.error.AppError
 import com.kotlin.wandr.core.error.AppException
 import com.kotlin.wandr.core.network.ConnectivityObserver
 import com.kotlin.wandr.data.cache.MysteryQuestCache
+import com.kotlin.wandr.data.repository.NotificationRepository
+import kotlinx.coroutines.Job
 
 
 data class HomeUiState(
@@ -94,6 +96,8 @@ data class HomeUiState(
     val mysteryErrorMessage: String? = null,
 
     val errorMessage: String? = null,
+
+    val unreadNotificationCount: Int = 0,
 ) {
 
     /*
@@ -159,6 +163,7 @@ class HomeViewModel @Inject constructor(
     private val telemetry: TelemetryRepository,
     private val mysteryQuestCache: MysteryQuestCache,
     private val connectivityObserver: ConnectivityObserver,
+    private val notificationRepository: NotificationRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState())
@@ -168,7 +173,13 @@ class HomeViewModel @Inject constructor(
 
     private val refreshTrigger = MutableStateFlow(0)
 
+    private var notificationLoadJob: Job? = null
+
     init {
+        observeNotifications()
+        observeNotificationConnectivity()
+        refreshNotifications()
+
         viewModelScope.launch {
             try {
                 val savedPreferences =
@@ -196,11 +207,77 @@ class HomeViewModel @Inject constructor(
     }
 
     // =========================================================
+// NOTIFICATIONS
+// =========================================================
+
+    private fun observeNotifications() {
+
+        viewModelScope.launch {
+
+            notificationRepository.snapshot.collect { snapshot ->
+
+                _uiState.update {
+                    it.copy(
+                        unreadNotificationCount =
+                            snapshot.unreadCount,
+                    )
+                }
+            }
+        }
+    }
+
+    private fun observeNotificationConnectivity() {
+
+        viewModelScope.launch {
+
+            var wasOnline = connectivityObserver.isOnline()
+
+            connectivityObserver.status.collect { isOnline ->
+
+                if (isOnline && !wasOnline) {
+
+                    refreshNotifications(
+                        forceRefresh = true,
+                    )
+                }
+
+                wasOnline = isOnline
+            }
+        }
+    }
+
+    fun refreshNotifications(
+        forceRefresh: Boolean = false,
+    ) {
+
+        notificationLoadJob?.cancel()
+
+        notificationLoadJob = viewModelScope.launch {
+
+            notificationRepository.fetchNotifications(
+                forceRefresh = forceRefresh,
+            ).onSuccess { snapshot ->
+
+                _uiState.update {
+                    it.copy(
+                        unreadNotificationCount =
+                            snapshot.unreadCount,
+                    )
+                }
+            }
+        }
+    }
+
+    // =========================================================
     // REGULAR ACTIVITIES
     // =========================================================
 
     fun refresh() {
         refreshTrigger.update { it + 1 }
+
+        refreshNotifications(
+            forceRefresh = true,
+        )
     }
 
     fun selectTag(tag: String?) {
