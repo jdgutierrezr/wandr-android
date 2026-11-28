@@ -8,6 +8,9 @@ import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
 import javax.inject.Inject
 import javax.inject.Singleton
+import io.github.jan.supabase.postgrest.postgrest
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 @Singleton
 class NotificationRemoteDataSource @Inject constructor(
@@ -16,6 +19,22 @@ class NotificationRemoteDataSource @Inject constructor(
 
     fun currentUserId(): String =
         supabase.requireUserId()
+
+    suspend fun createBq13Notification(
+        userId: String,
+    ): Boolean {
+
+        check(currentUserId() == userId) {
+            "User session changed."
+        }
+
+        return supabase.postgrest.rpc(
+            function = "create_bq13_notification",
+            parameters = buildJsonObject {
+                put("p_user_id", userId)
+            },
+        ).decodeAs<Boolean>()
+    }
 
     suspend fun fetchNotifications(
         userId: String,

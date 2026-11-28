@@ -43,6 +43,7 @@ fun NotificationsRoute(
         onMarkAsRead = viewModel::markAsRead,
         onMarkAllAsRead = viewModel::markAllAsRead,
         onDismissError = viewModel::dismissError,
+        onSponsoredPreferenceChanged = viewModel::setSponsoredNotificationsEnabled,
     )
 }
 
@@ -55,6 +56,7 @@ fun NotificationsScreen(
     onMarkAsRead: (String) -> Unit,
     onMarkAllAsRead: () -> Unit,
     onDismissError: () -> Unit,
+    onSponsoredPreferenceChanged: (Boolean) -> Unit = {},
 ) {
 
     val snackbarHostState = remember {
@@ -138,6 +140,15 @@ fun NotificationsScreen(
 
             item {
 
+                SponsoredNotificationPreferenceCard(
+                    enabled = state.sponsoredNotificationsEnabled,
+                    isUpdating = state.isUpdatingSponsoredPreference,
+                    onEnabledChanged = onSponsoredPreferenceChanged,
+                )
+            }
+
+            item {
+
                 Text(
                     text = if (state.unreadCount == 1) {
                         "1 unread notification"
@@ -200,6 +211,79 @@ fun NotificationsScreen(
                     },
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun SponsoredNotificationPreferenceCard(
+    enabled: Boolean?,
+    isUpdating: Boolean,
+    onEnabledChanged: (Boolean) -> Unit,
+) {
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+
+        shape = RoundedCornerShape(16.dp),
+
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+        ),
+    ) {
+
+        Row(
+            modifier = Modifier.padding(16.dp),
+
+            horizontalArrangement =
+                Arrangement.spacedBy(12.dp),
+
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+
+            Icon(
+                imageVector = Icons.Outlined.Campaign,
+
+                contentDescription = null,
+
+                tint = MaterialTheme.colorScheme.primary,
+
+                modifier = Modifier.size(26.dp),
+            )
+
+            Column(
+                modifier = Modifier.weight(1f),
+
+                verticalArrangement =
+                    Arrangement.spacedBy(6.dp),
+            ) {
+
+                Text(
+                    text = "Sponsored notifications",
+
+                    style = MaterialTheme.typography.titleSmall,
+
+                    fontWeight = FontWeight.SemiBold,
+                )
+
+                Text(
+                    text = "Allow this Android device to generate " +
+                            "sponsored quest recommendations.",
+
+                    style = MaterialTheme.typography.bodySmall,
+
+                    color =
+                        MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            Switch(
+                checked = enabled == true,
+
+                onCheckedChange = onEnabledChanged,
+
+                enabled = enabled != null && !isUpdating,
+            )
         }
     }
 }
