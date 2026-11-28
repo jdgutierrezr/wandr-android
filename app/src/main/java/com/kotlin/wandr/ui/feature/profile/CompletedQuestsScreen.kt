@@ -19,8 +19,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kotlin.wandr.domain.model.QuestHistoryItem
-import com.kotlin.wandr.ui.components.BadgeStyle
-import com.kotlin.wandr.ui.components.StatusBadge
+import com.kotlin.wandr.ui.components.OfflineNotice
 import com.kotlin.wandr.ui.components.WandrTopBar
 import com.kotlin.wandr.ui.theme.WandrTheme
 
@@ -68,7 +67,7 @@ fun CompletedQuestsScreen(
                 modifier = Modifier.fillMaxSize().padding(padding),
             ) {
                 if (isShowingSavedData) {
-                    item { StatusBadge(text = "Offline · showing saved data", style = BadgeStyle.Neutral) }
+                    item { OfflineNotice("Offline · showing saved data") }
                 }
                 items(history, key = { "${it.questId}-${it.completedAt}" }) { item ->
                     CompletedQuestRow(item, onClick = { onOpenQuest(item.questId) })
