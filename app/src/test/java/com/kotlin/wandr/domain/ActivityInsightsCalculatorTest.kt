@@ -8,7 +8,6 @@ import org.junit.Test
 import java.time.Duration
 import java.time.Instant
 
-/** BQ9: inactive users compared with active ones. */
 class ActivityInsightsCalculatorTest {
 
     private val now = Instant.parse("2026-11-27T20:00:00Z")

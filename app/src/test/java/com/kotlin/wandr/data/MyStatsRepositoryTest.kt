@@ -23,7 +23,6 @@ import java.time.ZoneOffset
 
 class MyStatsRepositoryTest {
 
-    /** Keeps the copy in a variable instead of a file. */
     private class FakeMyStatsCache(var saved: MyStats? = null) : MyStatsCache {
         override suspend fun read() = saved
         override suspend fun write(stats: MyStats) { saved = stats }

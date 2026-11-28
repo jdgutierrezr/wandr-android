@@ -3,7 +3,6 @@ package com.kotlin.wandr.data.remote.dto
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/** A completed or abandoned row of `quest_completions`. */
 @Serializable
 data class StatsCompletionDto(
     @SerialName("quest_id") val questId: String,

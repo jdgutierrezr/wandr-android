@@ -8,10 +8,8 @@ import java.time.Duration
 import java.time.Instant
 import kotlin.math.roundToInt
 
-/** A user is inactive after this time without opening the app. */
 private val INACTIVE_AFTER: Duration = Duration.ofDays(14)
 
-/** BQ9. A user who never opened the app also counts as inactive. */
 fun calculateActivityInsights(users: List<UserActivity>, now: Instant): ActivityInsights {
     val limit = now.minus(INACTIVE_AFTER)
     val (inactive, active) = users.partition { it.lastOpened == null || it.lastOpened.isBefore(limit) }
@@ -29,7 +27,6 @@ private fun summarize(group: List<UserActivity>) = GroupSummary(
     averageCompleted = group.map { it.completedQuests }.averageOrZero(),
 )
 
-/** Ties are broken by name. The percentage is over the users that have a value. */
 private fun mostCommon(values: List<String>): CommonValue? {
     val counts = values.groupingBy { it }.eachCount()
     val top = counts.entries.minWithOrNull(

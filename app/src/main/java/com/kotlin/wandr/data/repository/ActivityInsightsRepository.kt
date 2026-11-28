@@ -15,11 +15,9 @@ import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** [isSaved] is true when the report is the copy kept on the phone. */
 data class ActivityInsightsResult(val report: ActivityInsights, val isSaved: Boolean)
 
 interface ActivityInsightsRepository {
-    /** BQ9. If the download fails, the last saved report is returned. */
     suspend fun activityInsights(): Result<ActivityInsightsResult>
 }
 
@@ -45,7 +43,6 @@ class ActivityInsightsRepositoryImpl @Inject constructor(
         }
     }
 
-    /** Multi-threading: the three requests run at the same time, the calculation off the main thread. */
     private suspend fun downloadAndCalculate(): ActivityInsights = coroutineScope {
         val profiles = async { remote.profiles() }
         val lastOpens = async { remote.lastOpens() }

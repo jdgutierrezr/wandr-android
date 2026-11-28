@@ -6,6 +6,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,9 +17,11 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccessTime
 import androidx.compose.material.icons.outlined.CalendarMonth
@@ -118,156 +121,168 @@ fun ExploreScreen(
         bottomBar = { WandrBottomBar(selected = MainTab.EXPLORE, onSelect = onSelectTab) },
         containerColor = MaterialTheme.colorScheme.background,
     ) { padding ->
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 16.dp),
+                .padding(padding),
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
         ) {
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = {
-                    searchQuery = it
-                    onSearchQueryChanged(it)
-                },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                placeholder = { Text("Search quests in Bogotá.") },
-                leadingIcon = {
-                    Icon(Icons.Outlined.Search, contentDescription = null)
-                },
-                shape = RoundedCornerShape(18.dp),
-                colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.surface,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                    focusedBorderColor = Color.Transparent,
-                    unfocusedBorderColor = Color.Transparent,
-                ),
-            )
-
-            Spacer(Modifier.height(20.dp))
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(
-                    "This Week",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    fontWeight = FontWeight.SemiBold,
+            item {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = {
+                        searchQuery = it
+                        onSearchQueryChanged(it)
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    placeholder = { Text("Search quests in Bogotá.") },
+                    leadingIcon = {
+                        Icon(Icons.Outlined.Search, contentDescription = null)
+                    },
+                    shape = RoundedCornerShape(18.dp),
+                    colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = MaterialTheme.colorScheme.surface,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                        focusedBorderColor = Color.Transparent,
+                        unfocusedBorderColor = Color.Transparent,
+                    ),
                 )
-                Icon(
-                    Icons.Outlined.KeyboardArrowDown,
-                    contentDescription = null,
-                    tint = WandrTheme.colors.textSecondary,
-                )
+
+                Spacer(Modifier.height(20.dp))
             }
 
-            Spacer(Modifier.height(12.dp))
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                categories.forEach { category ->
-                    ExploreCategoryChip(
-                        text = category,
-                        selected = selectedCategory == category,
-                        onClick = {
-                            selectedCategory = category
-                            onCategorySelected(category)
-                        },
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(28.dp))
-
-            ExploreSectionHeader(
-                title = "Featured Experiences",
-                onSeeAll = null,
-            )
-
-            Spacer(Modifier.height(12.dp))
-
-            if (state.isLoadingEvents && state.events.isEmpty()) {
-                LoadingExploreSection()
-            } else if (state.filteredEvents.isEmpty()) {
-                EmptyEventsSection()
-            } else {
+            item {
                 Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
-                    state.filteredEvents.take(8).forEach { event ->
-                        EventExploreCard(event)
-                    }
-                }
-            }
-
-            Spacer(Modifier.height(34.dp))
-
-            ExploreSectionHeader(
-                title = "Featured Quests",
-                count = state.filteredQuests.size,
-                onSeeAll = null,
-            )
-
-            Spacer(Modifier.height(12.dp))
-
-            if (state.isLoadingQuests && state.quests.isEmpty()) {
-                LoadingExploreSection()
-            } else if (state.filteredQuests.isEmpty()) {
-                EmptyQuestsSection()
-            } else {
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    state.filteredQuests.take(8).forEach { quest ->
-                        FeaturedQuestCard(quest, onClick = { onOpenQuest(quest.id) })
-                    }
-                }
-            }
-
-            if (state.isShowingSavedData) {
-                Spacer(Modifier.height(18.dp))
-                Text(
-                    "Showing saved activities",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = WandrTheme.colors.textSecondary,
-                )
-            }
-
-            if (state.errorMessage != null) {
-                Spacer(Modifier.height(10.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        state.errorMessage,
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
+                        "This Week",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        fontWeight = FontWeight.SemiBold,
                     )
-                    TextButton(onClick = onRefresh) { Text("Retry") }
+                    Icon(
+                        Icons.Outlined.KeyboardArrowDown,
+                        contentDescription = null,
+                        tint = WandrTheme.colors.textSecondary,
+                    )
+                }
+
+                Spacer(Modifier.height(12.dp))
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    categories.forEach { category ->
+                        ExploreCategoryChip(
+                            text = category,
+                            selected = selectedCategory == category,
+                            onClick = {
+                                selectedCategory = category
+                                onCategorySelected(category)
+                            },
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(28.dp))
+            }
+
+            item {
+                ExploreSectionHeader(
+                    title = "Featured Experiences",
+                    onSeeAll = null,
+                )
+
+                Spacer(Modifier.height(12.dp))
+
+                if (state.isLoadingEvents && state.events.isEmpty()) {
+                    LoadingExploreSection()
+                } else if (state.filteredEvents.isEmpty()) {
+                    EmptyEventsSection()
+                } else {
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    ) {
+                        state.filteredEvents.take(8).forEach { event ->
+                            EventExploreCard(event)
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(34.dp))
+            }
+
+            item {
+                ExploreSectionHeader(
+                    title = "Featured Quests",
+                    count = state.filteredQuests.size,
+                    onSeeAll = null,
+                )
+
+                Spacer(Modifier.height(12.dp))
+
+                if (state.isLoadingQuests && state.quests.isEmpty()) {
+                    LoadingExploreSection()
+                } else if (state.filteredQuests.isEmpty()) {
+                    EmptyQuestsSection()
+                } else {
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    ) {
+                        state.filteredQuests.take(8).forEach { quest ->
+                            FeaturedQuestCard(quest, onClick = { onOpenQuest(quest.id) })
+                        }
+                    }
                 }
             }
 
-            Spacer(Modifier.height(34.dp))
+            item {
+                if (state.isShowingSavedData) {
+                    Spacer(Modifier.height(18.dp))
+                    Text(
+                        "Showing saved activities",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = WandrTheme.colors.textSecondary,
+                    )
+                }
+            }
 
-            SecondaryButton(
-                text = if (state.showAllQuests) "Hide all quests" else "See all quests",
-                onClick = onToggleAllQuests,
-                modifier = Modifier.fillMaxWidth(),
-                leadingIcon = Icons.Outlined.Explore,
-            )
+            item {
+                if (state.errorMessage != null) {
+                    Spacer(Modifier.height(10.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            state.errorMessage,
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                        TextButton(onClick = onRefresh) { Text("Retry") }
+                    }
+                }
+            }
+
+            item {
+                Spacer(Modifier.height(34.dp))
+
+                SecondaryButton(
+                    text = if (state.showAllQuests) "Hide all quests" else "See all quests",
+                    onClick = onToggleAllQuests,
+                    modifier = Modifier.fillMaxWidth(),
+                    leadingIcon = Icons.Outlined.Explore,
+                )
+            }
 
             if (state.showAllQuests) {
-                Spacer(Modifier.height(16.dp))
-                AllQuestsSection(state = state, onOpenQuest = onOpenQuest, onRetry = onRetryAllQuests)
+                allQuestsItems(state = state, onOpenQuest = onOpenQuest, onRetry = onRetryAllQuests)
             }
         }
     }
@@ -451,42 +466,55 @@ private fun FeaturedQuestCard(quest: Quest, onClick: () -> Unit) {
     }
 }
 
-@Composable
-private fun AllQuestsSection(
+private fun LazyListScope.allQuestsItems(
     state: ExploreUiState,
     onOpenQuest: (String) -> Unit,
     onRetry: () -> Unit,
 ) {
+    item { Spacer(Modifier.height(16.dp)) }
+
     when {
-        state.isLoadingAllQuests -> LoadingExploreSection()
-        state.allQuestsError != null -> Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                state.allQuestsError,
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-            )
-            TextButton(onClick = onRetry) { Text("Retry") }
+        state.isLoadingAllQuests -> item { LoadingExploreSection() }
+        state.allQuestsError != null -> item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    state.allQuestsError,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+                TextButton(onClick = onRetry) { Text("Retry") }
+            }
         }
-        state.allQuests.isEmpty() -> Text(
-            "You've already started or finished every quest. Nice!",
-            modifier = Modifier.padding(vertical = 20.dp),
-            style = MaterialTheme.typography.bodyMedium,
-            color = WandrTheme.colors.textSecondary,
-        )
-        else -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        state.allQuests.isEmpty() -> item {
             Text(
-                "${state.allQuests.size} quests you haven't tried yet",
-                style = MaterialTheme.typography.bodySmall,
+                "You've already started or finished every quest. Nice!",
+                modifier = Modifier.padding(vertical = 20.dp),
+                style = MaterialTheme.typography.bodyMedium,
                 color = WandrTheme.colors.textSecondary,
             )
-            state.allQuests.forEach { quest ->
-                QuestRow(
-                    title = quest.title,
-                    subtitle = listOfNotNull(
+        }
+        else -> {
+            item {
+                Text(
+                    "${state.allQuests.size} quests you haven't tried yet",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = WandrTheme.colors.textSecondary,
+                )
+            }
+            items(state.allQuests, key = { it.id }) { quest ->
+                val subtitle = remember(quest) {
+                    listOfNotNull(
                         quest.placeName,
                         quest.distanceKm?.let { String.format(Locale.US, "%.1f km", it) },
-                    ).joinToString(" · "),
+                    ).joinToString(" · ")
+                }
+
+                Spacer(Modifier.height(12.dp))
+
+                QuestRow(
+                    title = quest.title,
+                    subtitle = subtitle,
                     imageUrl = quest.coverImageUrl,
                     xp = quest.pointsReward,
                     onClick = { onOpenQuest(quest.id) },
@@ -543,9 +571,9 @@ private fun LoadingExploreSection() {
     }
 }
 
-private fun formatEventDate(event: Event): String {
-    val formatter = DateTimeFormatter.ofPattern("EEE · h:mm a")
-    return event.startsAt
+private val EVENT_DATE_FORMAT = DateTimeFormatter.ofPattern("EEE · h:mm a")
+
+private fun formatEventDate(event: Event): String =
+    event.startsAt
         .atZone(ZoneId.systemDefault())
-        .format(formatter)
-}
+        .format(EVENT_DATE_FORMAT)
