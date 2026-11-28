@@ -22,6 +22,7 @@ import com.kotlin.wandr.ui.feature.profile.ProfileRoute
 import com.kotlin.wandr.ui.components.map.WandrMap
 import com.kotlin.wandr.ui.feature.map.MapRoute
 import com.kotlin.wandr.ui.feature.analytics.ActivityInsightsRoute
+import com.kotlin.wandr.ui.feature.analytics.JournalPhotoLoadRoute
 import com.kotlin.wandr.ui.feature.analytics.LoadTimeRoute
 import com.kotlin.wandr.ui.feature.analytics.QuestDropoffRoute
 import com.kotlin.wandr.ui.feature.analytics.StepResponseRoute
@@ -86,6 +87,9 @@ data object QuestDropoffDestination
 
 @Serializable
 data object LoadTimeDestination
+
+@Serializable
+data object JournalPhotoLoadDestination
 
 @Serializable
 data object ActivityInsightsDestination
@@ -357,6 +361,10 @@ fun WandrNavHost(
             LoadTimeRoute(onBack = { navController.popBackStack() })
         }
 
+        composable<JournalPhotoLoadDestination> {
+            JournalPhotoLoadRoute(onBack = { navController.popBackStack() })
+        }
+
         composable<MyStatsDestination> {
             MyStatsRoute(onBack = { navController.popBackStack() })
         }
@@ -369,6 +377,7 @@ fun WandrNavHost(
                 onOpenLowUseCategories = { navController.navigate(LowUseCategoriesDestination) },
                 onOpenQuestDropoff = { navController.navigate(QuestDropoffDestination) },
                 onOpenActivityInsights = { navController.navigate(ActivityInsightsDestination) },
+                onOpenJournalPhotoLoad = { navController.navigate(JournalPhotoLoadDestination) },
             )
         }
 

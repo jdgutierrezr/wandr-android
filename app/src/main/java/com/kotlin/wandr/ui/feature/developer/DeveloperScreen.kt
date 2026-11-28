@@ -36,6 +36,7 @@ fun DeveloperScreen(
     onOpenLowUseCategories: () -> Unit,
     onOpenQuestDropoff: () -> Unit,
     onOpenActivityInsights: () -> Unit,
+    onOpenJournalPhotoLoad: () -> Unit = {},
 ) {
     // Saveable: coming back from a report does not ask for the password again
     var isUnlocked by rememberSaveable { mutableStateOf(false) }
@@ -59,6 +60,7 @@ fun DeveloperScreen(
                 SecondaryButton(text = "BQ7 · Low-use categories", onClick = onOpenLowUseCategories)
                 SecondaryButton(text = "BQ8 · Drop-off funnel", onClick = onOpenQuestDropoff)
                 SecondaryButton(text = "BQ9 · Inactive users", onClick = onOpenActivityInsights)
+                SecondaryButton(text = "BQ16 · Photo journal load", onClick = onOpenJournalPhotoLoad)
             } else {
                 PasswordForm(onUnlock = { isUnlocked = true })
             }
