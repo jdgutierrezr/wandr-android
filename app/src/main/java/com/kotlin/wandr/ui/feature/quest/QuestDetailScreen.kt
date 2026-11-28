@@ -1,5 +1,10 @@
 package com.kotlin.wandr.ui.feature.quest
 
+import com.kotlin.wandr.ui.components.LinkButton
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -8,6 +13,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -76,6 +82,7 @@ fun QuestDetailRoute(
         onBack = onBack,
         onAccept = viewModel::startQuest,
         onContinue = { state.detail?.quest?.id?.let(onOpenTracker) },
+        onDelete = viewModel::deleteQuest,
     )
 }
 
@@ -86,6 +93,7 @@ fun QuestDetailScreen(
     onBack: () -> Unit,
     onAccept: () -> Unit,
     onContinue: () -> Unit,
+    onDelete: (() -> Unit)? = null,
 ) {
     val detail = state.detail
     Scaffold(
@@ -97,7 +105,8 @@ fun QuestDetailScreen(
                     state = state,
                     onAccept = onAccept,
                     onContinue = onContinue,
-                    modifier = Modifier.fillMaxWidth(),
+                    onDelete = onDelete,
+                    modifier = Modifier.fillMaxWidth().navigationBarsPadding(),
                 )
             }
         },
@@ -113,19 +122,53 @@ internal fun QuestDetailAction(
     onAccept: () -> Unit,
     onContinue: () -> Unit,
     modifier: Modifier = Modifier,
+    onDelete: (() -> Unit)? = null,
 ) {
-    PrimaryButton(
-        text = when {
-            state.isInProgress -> "Continue quest"
-            state.isCompleted -> "Quest completed"
-            else -> "Accept Quest"
-        },
-        onClick = if (state.isInProgress) onContinue else onAccept,
-        enabled = state.isInProgress || !state.isCompleted,
-        isLoading = state.isStarting,
-        trailingIcon = Icons.AutoMirrored.Rounded.ArrowForward,
-        modifier = modifier.padding(horizontal = WandrTheme.spacing.screen, vertical = WandrTheme.spacing.md),
-    )
+    var askToDelete by remember { mutableStateOf(false) }
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        PrimaryButton(
+            text = when {
+                state.isInProgress -> "Continue quest"
+                state.isCompleted -> "Quest completed"
+                else -> "Accept Quest"
+            },
+            onClick = if (state.isInProgress) onContinue else onAccept,
+            enabled = state.isInProgress || !state.isCompleted,
+            isLoading = state.isStarting,
+            trailingIcon = Icons.AutoMirrored.Rounded.ArrowForward,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = WandrTheme.spacing.screen, vertical = WandrTheme.spacing.md),
+        )
+        if (onDelete != null && (state.isCompleted || state.isInProgress)) {
+            LinkButton(
+                text = if (state.isDeleting) "Deleting…" else "Delete quest",
+                onClick = { askToDelete = true },
+                enabled = !state.isDeleting,
+            )
+        }
+    }
+
+    if (askToDelete) {
+        AlertDialog(
+            onDismissRequest = { askToDelete = false },
+            title = { Text("Delete this quest?") },
+            text = {
+                Text(
+                    if (state.isCompleted) {
+                        "Your progress is erased, it leaves Completed quests and its XP is taken back. It goes back to not started."
+                    } else {
+                        "Your progress is erased and it goes back to not started. It does not count as given up."
+                    }
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    askToDelete = false
+                    onDelete?.invoke()
+                }) { Text("Delete", color = WandrTheme.colors.danger) }
+            },
+            dismissButton = { TextButton(onClick = { askToDelete = false }) { Text("Cancel") } },
+        )
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -181,7 +224,7 @@ internal fun QuestDetailBody(state: QuestDetailUiState, modifier: Modifier = Mod
         items(detail.objectives, key = { it.id }) { objective ->
             ObjectiveItem(
                 title = objective.title,
-                state = ObjectiveState.Pending,
+                state = if (state.isCompleted) ObjectiveState.Done else ObjectiveState.Pending,
                 subtitle = "Step ${objective.orderIndex}",
                 requiresPhoto = objective.requiresPhoto,
             )

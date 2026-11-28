@@ -81,7 +81,11 @@ class QuestViewModelsTest {
     private fun home(nearby: Resource<List<com.kotlin.wandr.domain.model.Quest>>): HomeViewModel {
         every { questRepository.nearbyQuests(any(), any(), any()) } returns flowOf(Resource.Loading, nearby)
         coEvery { questRepository.recommendedQuests(any(), any(), any()) } returns Result.success(emptyList())
-        return HomeViewModel(questRepository, locationProvider, homePreferences, telemetry, mysteryCache, FakeConnectivity())
+        val notifications = mockk<com.kotlin.wandr.data.repository.NotificationRepository>(relaxed = true) {
+            every { snapshot } returns kotlinx.coroutines.flow.MutableStateFlow(com.kotlin.wandr.data.repository.NotificationSnapshot())
+            coEvery { fetchNotifications(any()) } returns Result.success(com.kotlin.wandr.data.repository.NotificationSnapshot())
+        }
+        return HomeViewModel(questRepository, locationProvider, homePreferences, telemetry, mysteryCache, FakeConnectivity(), notifications)
     }
 
     @Test

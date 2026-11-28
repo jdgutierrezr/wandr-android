@@ -152,4 +152,19 @@ class QuestRepositoryOfflineTest {
         assertEquals(SyncResult.RETRY, result)
         assertEquals(1, pendingDao.rows.value.single().attempts)
     }
+
+    @Test
+    fun `deleting offline is saved and sent as a delete, not as giving up`() = runTest {
+        repository.deleteQuest("q1").getOrThrow()
+
+        assertEquals(PendingActionType.DELETE, pendingDao.rows.value.single().type)
+        coVerify(exactly = 0) { remote.deleteQuest(any()) }
+
+        connectivity.status.value = true
+        repository.syncPending()
+
+        coVerify(exactly = 1) { remote.deleteQuest("q1") }
+        coVerify(exactly = 0) { remote.abandonQuest(any()) }
+        assertTrue(pendingDao.rows.value.isEmpty())
+    }
 }

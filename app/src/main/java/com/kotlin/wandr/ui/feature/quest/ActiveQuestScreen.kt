@@ -56,6 +56,7 @@ import com.kotlin.wandr.domain.model.ObjectiveResult
 import com.kotlin.wandr.domain.model.Place
 import com.kotlin.wandr.domain.model.QuestObjective
 import com.kotlin.wandr.domain.model.StepRisk
+import com.kotlin.wandr.ui.components.LinkButton
 import com.kotlin.wandr.ui.components.OfflineNotice
 import com.kotlin.wandr.ui.components.BadgeStyle
 import com.kotlin.wandr.ui.components.DangerButton
@@ -98,6 +99,7 @@ fun ActiveQuestRoute(
     val scope = rememberCoroutineScope()
 
     var askToAbandon by remember { mutableStateOf(false) }
+    var askToDelete by remember { mutableStateOf(false) }
     var abandonRequested by rememberSaveable { mutableStateOf(false) }
     // Step waiting for its photo while the camera is open
     var photoObjectiveId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -191,6 +193,7 @@ fun ActiveQuestRoute(
             }
         },
         onAbandon = { askToAbandon = true },
+        onDelete = { askToDelete = true },
         onResultShown = {
             val finished = state.lastResult?.questCompleted == true
             viewModel.onResultShown()
@@ -241,6 +244,22 @@ fun ActiveQuestRoute(
             dismissButton = { TextButton(onClick = { askToAbandon = false }) { Text("Keep going") } },
         )
     }
+
+    if (askToDelete) {
+        AlertDialog(
+            onDismissRequest = { askToDelete = false },
+            title = { Text("Delete this quest?") },
+            text = { Text("Your progress and photos for this quest are erased and it goes back to not started. It does not count as given up.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    askToDelete = false
+                    abandonRequested = true
+                    viewModel.deleteQuest(questId)
+                }) { Text("Delete", color = WandrTheme.colors.danger) }
+            },
+            dismissButton = { TextButton(onClick = { askToDelete = false }) { Text("Keep going") } },
+        )
+    }
 }
 
 @Composable
@@ -265,6 +284,7 @@ fun ActiveQuestScreen(
     onNavigate: (Place) -> Unit,
     onAbandon: () -> Unit,
     onResultShown: () -> Unit,
+    onDelete: () -> Unit = {},
     pendingObjectiveIds: Set<String> = emptySet(),
     hasUnsavedPhoto: Boolean = false,
     onSavePhotoToGallery: () -> Unit = {},
@@ -345,6 +365,14 @@ fun ActiveQuestScreen(
                         text = if (isAbandoning) "Giving up…" else "Give up quest",
                         onClick = { if (!isAbandoning) onAbandon() },
                         leadingIcon = Icons.Outlined.Flag,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                item {
+                    LinkButton(
+                        text = "Delete quest",
+                        onClick = onDelete,
+                        enabled = !isAbandoning,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }

@@ -32,6 +32,7 @@ import com.kotlin.wandr.ui.feature.analytics.QuestDropoffRoute
 import com.kotlin.wandr.ui.feature.analytics.StepResponseRoute
 import com.kotlin.wandr.ui.feature.analytics.LowUseCategoriesRoute
 import com.kotlin.wandr.ui.feature.journal.PhotoJournalRoute
+import com.kotlin.wandr.ui.feature.profile.CompletedQuestsRoute
 import com.kotlin.wandr.ui.feature.quest.ActiveQuestRoute
 import com.kotlin.wandr.ui.feature.quest.ActiveQuestsRoute
 import com.kotlin.wandr.ui.feature.quest.QuestDetailRoute
@@ -116,6 +117,9 @@ data object LowUseCategoriesDestination
 
 @Serializable
 data object PhotoJournalDestination
+
+@Serializable
+data object CompletedQuestsDestination
 
 // =============================================================
 // NAV HOST
@@ -306,6 +310,10 @@ fun WandrNavHost(
                     navController.navigate(PhotoJournalDestination)
                 },
 
+                onOpenCompletedQuests = {
+                    navController.navigate(CompletedQuestsDestination)
+                },
+
                 onOpenDeveloperView = {
                     navController.navigate(DeveloperDestination)
                 },
@@ -469,6 +477,13 @@ fun WandrNavHost(
 
         composable<PhotoJournalDestination> {
             PhotoJournalRoute(onBack = { navController.popBackStack() })
+        }
+
+        composable<CompletedQuestsDestination> {
+            CompletedQuestsRoute(
+                onBack = { navController.popBackStack() },
+                onOpenQuest = { questId -> navController.navigate(QuestDetailDestination(questId)) },
+            )
         }
 
         composable<LowUseCategoriesDestination> {
