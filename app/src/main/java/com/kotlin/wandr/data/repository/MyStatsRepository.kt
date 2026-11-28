@@ -17,14 +17,9 @@ import java.time.Clock
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** [isSaved] is true when the stats are the copy kept on the phone. */
 data class MyStatsResult(val stats: MyStats, val isSaved: Boolean)
 
 interface MyStatsRepository {
-    /**
-     * Downloads the data and calculates the stats on the phone. If that fails (usually offline),
-     * the last saved stats are returned. It only fails when there is nothing saved.
-     */
     suspend fun myStats(): Result<MyStatsResult>
 }
 
@@ -50,7 +45,6 @@ class MyStatsRepositoryImpl @Inject constructor(
         }
     }
 
-    /** Multi-threading: the three queries run at the same time, the calculation off the main thread. */
     private suspend fun downloadAndCalculate(): MyStats = coroutineScope {
         val completions = async { remote.finishedCompletions() }
         val quests = async { remote.quests() }

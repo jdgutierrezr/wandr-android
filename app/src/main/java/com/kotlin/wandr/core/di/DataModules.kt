@@ -12,6 +12,10 @@ import com.kotlin.wandr.core.sync.QuestSyncScheduler
 import com.kotlin.wandr.core.sync.WorkManagerQuestSyncScheduler
 import com.kotlin.wandr.data.local.DropoffCache
 import com.kotlin.wandr.data.local.FileDropoffCache
+import com.kotlin.wandr.data.local.FilePhotoJournalCache
+import com.kotlin.wandr.data.local.PhotoJournalCache
+import com.kotlin.wandr.data.repository.PhotoJournalRepository
+import com.kotlin.wandr.data.repository.PhotoJournalRepositoryImpl
 import com.kotlin.wandr.data.local.FileMyStatsCache
 import com.kotlin.wandr.data.local.MyStatsCache
 import com.kotlin.wandr.data.repository.MyStatsRepository
@@ -116,6 +120,8 @@ abstract class RepositoryModule {
     @Binds abstract fun bindPendingOpenStore(impl: PreferencesPendingOpenStore): PendingOpenStore
     @Binds abstract fun bindAnalyticsRepository(impl: AnalyticsRepositoryImpl): AnalyticsRepository
     @Binds abstract fun bindDropoffCache(impl: FileDropoffCache): DropoffCache
+    @Binds abstract fun bindPhotoJournalCache(impl: FilePhotoJournalCache): PhotoJournalCache
+    @Binds abstract fun bindPhotoJournalRepository(impl: PhotoJournalRepositoryImpl): PhotoJournalRepository
     @Binds abstract fun bindLowUseCategoriesCache(impl: FileLowUseCategoriesCache): LowUseCategoriesCache
     @Binds abstract fun bindMyStatsCache(impl: FileMyStatsCache): MyStatsCache
     @Binds abstract fun bindMyStatsRepository(impl: MyStatsRepositoryImpl): MyStatsRepository

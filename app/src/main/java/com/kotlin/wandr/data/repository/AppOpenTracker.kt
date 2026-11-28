@@ -17,10 +17,6 @@ import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/**
- * BQ9 needs the last time each user opened the app. Eventual connectivity: the open is saved on
- * the phone first and sent when there is internet and a session.
- */
 @Singleton
 class AppOpenTracker @Inject constructor(
     private val remote: ActivityInsightsRemoteDataSource,
@@ -29,10 +25,8 @@ class AppOpenTracker @Inject constructor(
     private val auth: AuthRepository,
     @ApplicationScope private val scope: CoroutineScope,
 ) {
-    /** Stops two sends at the same time. */
     private val mutex = Mutex()
 
-    /** Retries when the connection returns or the user logs in. */
     fun start() {
         combine(connectivity.status, auth.sessionState) { online, session ->
             online && session is SessionState.SignedIn

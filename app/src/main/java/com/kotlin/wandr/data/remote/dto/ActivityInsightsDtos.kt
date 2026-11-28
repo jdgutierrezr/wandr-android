@@ -3,7 +3,6 @@ package com.kotlin.wandr.data.remote.dto
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/** Row of `bq9_user_profiles()`. It has no names or emails. */
 @Serializable
 data class Bq9ProfileDto(
     @SerialName("user_id") val userId: String,
@@ -12,14 +11,12 @@ data class Bq9ProfileDto(
     @SerialName("notifications_enabled") val notificationsEnabled: Boolean? = null,
 )
 
-/** Row of `bq9_user_last_open()`. */
 @Serializable
 data class Bq9LastOpenDto(
     @SerialName("user_id") val userId: String,
     @SerialName("last_opened_epoch") val lastOpenedEpoch: Double? = null,
 )
 
-/** Row of `bq9_user_quest_history()`. Users without quests have no row. */
 @Serializable
 data class Bq9HistoryDto(
     @SerialName("user_id") val userId: String,

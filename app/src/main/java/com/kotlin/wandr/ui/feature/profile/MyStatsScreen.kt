@@ -168,7 +168,6 @@ private fun MonthsCard(months: List<MonthCount>) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
                     Text("${month.completed}", style = MaterialTheme.typography.labelMedium)
                     Box(contentAlignment = Alignment.BottomCenter, modifier = Modifier.fillMaxWidth().height(100.dp)) {
-                        // An empty month still shows a thin baseline
                         val fraction = (month.completed.toFloat() / max).coerceAtLeast(0.03f)
                         Bar(Modifier.fillMaxWidth(0.7f).fillMaxHeight(fraction))
                     }
@@ -197,7 +196,6 @@ private fun BigNumber(value: String, label: String, modifier: Modifier = Modifie
     }
 }
 
-/** A label, its percentage and a horizontal bar of that size. */
 @Composable
 private fun ShareRow(label: String, percent: Int) {
     Column(verticalArrangement = Arrangement.spacedBy(WandrTheme.spacing.xs)) {
@@ -247,7 +245,6 @@ private val TimeSlot.sentence: String
         TimeSlot.NIGHT -> "You're most active at night"
     }
 
-/** "2026-11" → "Nov". */
 private fun shortMonth(month: String): String =
     YearMonth.parse(month).month.getDisplayName(TextStyle.SHORT, Locale.US)
 

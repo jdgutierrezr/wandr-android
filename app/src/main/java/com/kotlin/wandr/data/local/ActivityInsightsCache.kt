@@ -10,7 +10,6 @@ import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Local storage: the last BQ9 report, so it can be read without internet. */
 interface ActivityInsightsCache {
     suspend fun read(): ActivityInsights?
 
@@ -34,7 +33,6 @@ class FileActivityInsightsCache @Inject constructor(
     override suspend fun write(report: ActivityInsights) {
         withContext(Dispatchers.IO) {
             runCatching {
-                // Write to a temporary file first so a crash never leaves half a report
                 val temporary = File(context.filesDir, "$FILE_NAME.tmp")
                 temporary.writeText(json.encodeToString(ActivityInsights.serializer(), report))
                 temporary.renameTo(file)

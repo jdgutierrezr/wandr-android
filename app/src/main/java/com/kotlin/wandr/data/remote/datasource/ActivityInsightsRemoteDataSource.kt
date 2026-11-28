@@ -8,12 +8,10 @@ import io.github.jan.supabase.postgrest.postgrest
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** BQ9: the functions of `bq9_activity_insights.sql`. */
 @Singleton
 class ActivityInsightsRemoteDataSource @Inject constructor(
     private val supabase: SupabaseClient,
 ) {
-    /** Saves "now" as the last time the logged-in user opened the app. */
     suspend fun touchLastOpened() {
         supabase.requireUserId()
         supabase.postgrest.rpc("touch_last_opened")

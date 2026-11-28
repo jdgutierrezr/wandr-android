@@ -10,7 +10,6 @@ import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Local storage: keeps the last calculated stats so they can be seen without internet. */
 interface MyStatsCache {
     suspend fun read(): MyStats?
 
@@ -36,7 +35,6 @@ class FileMyStatsCache @Inject constructor(
     override suspend fun write(stats: MyStats) {
         withContext(Dispatchers.IO) {
             runCatching {
-                // Write to a temporary file first so a crash never leaves half a file
                 val temporary = File(context.filesDir, "$FILE_NAME.tmp")
                 temporary.writeText(json.encodeToString(MyStats.serializer(), stats))
                 temporary.renameTo(file)

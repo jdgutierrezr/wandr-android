@@ -20,12 +20,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kotlin.wandr.ui.theme.WandrTheme
 
-/* The same amber in light and dark mode, so the warning always stands out. */
 private val NoticeBackground = Color(0xFFFFEDB3)
 private val NoticeBorder = Color(0xFFE0A100)
 private val NoticeContent = Color(0xFF4A3500)
 
-/** Warns that the screen is showing saved data because there is no connection. */
 @Composable
 fun OfflineNotice(message: String, modifier: Modifier = Modifier) {
     Surface(

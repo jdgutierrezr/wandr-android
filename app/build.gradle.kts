@@ -41,7 +41,6 @@ android {
 
     buildTypes {
         release {
-            // Debug key: lets us install the release build to profile it and to share the APK
             signingConfig = signingConfigs.getByName("debug")
             optimization {
                 enable = false
