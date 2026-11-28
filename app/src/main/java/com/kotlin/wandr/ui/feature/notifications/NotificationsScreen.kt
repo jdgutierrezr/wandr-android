@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kotlin.wandr.ui.components.OfflineNotice
 import com.kotlin.wandr.domain.model.AppNotification
 import java.time.Duration
 import java.time.Instant
@@ -363,15 +364,8 @@ private fun NotificationOfflineNotice(
 
             if (state.isOffline || state.isSaved) {
 
-                Text(
-                    text = if (state.isSaved) {
-                        "Showing saved notifications. " +
-                                "Data may be outdated."
-                    } else {
-                        "No internet connection."
-                    },
-
-                    style = MaterialTheme.typography.bodySmall,
+                OfflineNotice(
+                    if (state.isSaved) "Showing saved notifications. Data may be outdated." else "No internet connection.",
                 )
             }
 

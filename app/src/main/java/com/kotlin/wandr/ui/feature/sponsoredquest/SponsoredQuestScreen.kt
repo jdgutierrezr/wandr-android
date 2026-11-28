@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kotlin.wandr.ui.components.OfflineNotice
 import com.kotlin.wandr.domain.model.ActiveUser
 import com.kotlin.wandr.domain.model.SponsoredQuest
 
@@ -383,29 +384,16 @@ private fun SponsoredQuestOfflineNotice(
     isSaved: Boolean,
     onRefresh: () -> Unit,
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.secondaryContainer,
-    ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-
-            Text(
-                text = if (isSaved) {
-                    "Showing saved sponsored quest information. " +
-                            "Data may be outdated."
-                } else {
-                    "No internet connection."
-                },
-                style = MaterialTheme.typography.bodySmall,
-            )
-
-            TextButton(onClick = onRefresh) {
-                Text("Retry")
-            }
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        OfflineNotice(
+            if (isSaved) {
+                "Showing saved sponsored quest information. Data may be outdated."
+            } else {
+                "No internet connection."
+            },
+        )
+        TextButton(onClick = onRefresh) {
+            Text("Retry")
         }
     }
 }

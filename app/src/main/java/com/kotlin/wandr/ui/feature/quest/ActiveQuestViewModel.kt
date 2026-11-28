@@ -53,6 +53,7 @@ data class ActiveQuestUiState(
     val isLoading: Boolean = true,
     val quests: List<ActiveQuest> = emptyList(),
     val isShowingSavedData: Boolean = false,
+    val isOffline: Boolean = false,
     val submittingObjectiveId: String? = null,
     val abandoningQuestId: String? = null,
     val lastResult: ObjectiveResult? = null,
@@ -110,6 +111,7 @@ class ActiveQuestViewModel @Inject constructor(
 
         // back online: reload so the offline badge goes away
         connectivity.status.drop(1).filter { it }.onEach { refresh() }.launchIn(viewModelScope)
+        connectivity.status.onEach { online -> _uiState.update { it.copy(isOffline = !online) } }.launchIn(viewModelScope)
 
         loadDropoffHints()
     }

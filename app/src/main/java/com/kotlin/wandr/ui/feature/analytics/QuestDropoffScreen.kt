@@ -30,6 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kotlin.wandr.domain.model.DropoffPoint
 import com.kotlin.wandr.domain.model.QuestDropoff
 import com.kotlin.wandr.domain.model.QuestDropoffReport
+import com.kotlin.wandr.ui.components.OfflineNotice
 import com.kotlin.wandr.ui.components.BadgeStyle
 import com.kotlin.wandr.ui.components.DropoffBar
 import com.kotlin.wandr.ui.components.DropoffBars
@@ -124,11 +125,11 @@ fun QuestDropoffScreen(
                 // Caching strategy: say how old the numbers are, and if they are the offline copy
                 report.updatedAtMillis?.let { updatedAt ->
                     item {
-                        StatusBadge(
-                            text = if (report.isStale) "Offline · saved copy from ${updatedAt.asClockTime()}"
-                            else "Updated at ${updatedAt.asClockTime()}",
-                            style = BadgeStyle.Neutral,
-                        )
+                        if (report.isStale) {
+                            OfflineNotice("Offline · saved copy from ${updatedAt.asClockTime()}")
+                        } else {
+                            StatusBadge(text = "Updated at ${updatedAt.asClockTime()}", style = BadgeStyle.Neutral)
+                        }
                     }
                 }
                 report.worstPoint?.let { item { AnswerCard(it, report.totalAbandoned) } }

@@ -18,11 +18,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.kotlin.wandr.core.error.AppError
 import com.kotlin.wandr.ui.theme.WandrTheme
 
 private val NoticeBackground = Color(0xFFFFEDB3)
 private val NoticeBorder = Color(0xFFE0A100)
 private val NoticeContent = Color(0xFF4A3500)
+
+fun isOfflineError(message: String?): Boolean = message == AppError.Network.message
 
 @Composable
 fun OfflineNotice(message: String, modifier: Modifier = Modifier) {
