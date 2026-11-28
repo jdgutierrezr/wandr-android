@@ -80,6 +80,7 @@ private val BOGOTA = ZoneId.of("America/Bogota")
 fun ProfileRoute(
     onSignedOut: () -> Unit,
     onSelectTab: (MainTab) -> Unit,
+    onOpenActivityInsights: () -> Unit,
     /** Debug builds only: opens the BQ8 abandonment funnel (internal team analytics). */
     onOpenTeamAnalytics: (() -> Unit)? = null,
     onOpenLoadTime: (() -> Unit)? = null,
@@ -112,6 +113,7 @@ fun ProfileRoute(
         onRetryStreak = viewModel::loadStreak,
         onSignOut = viewModel::signOut,
         onSelectTab = onSelectTab,
+        onOpenActivityInsights = onOpenActivityInsights,
         onOpenTeamAnalytics = onOpenTeamAnalytics,
         onOpenLoadTime = onOpenLoadTime,
         onOpenStepResponse = onOpenStepResponse,
@@ -127,6 +129,7 @@ fun ProfileScreen(
     onRetryStreak: () -> Unit,
     onSignOut: () -> Unit,
     onSelectTab: (MainTab) -> Unit,
+    onOpenActivityInsights: () -> Unit = {},
     onOpenTeamAnalytics: (() -> Unit)? = null,
     onOpenLoadTime: (() -> Unit)? = null,
     onOpenStepResponse: (() -> Unit)? = null,
@@ -215,6 +218,9 @@ fun ProfileScreen(
             } else {
                 items(state.history, key = { "${it.questId}-${it.completedAt}" }) { CompletedQuestRow(it) }
             }
+
+            // BQ9 is also available in release, so it can be shown on the shared APK
+            item { LinkButton(text = "Team analytics · BQ9 inactive users", onClick = onOpenActivityInsights) }
 
             // Internal tool, only in debug builds (same idea as "Design system (debug)" on Login)
             if (onOpenTeamAnalytics != null) {

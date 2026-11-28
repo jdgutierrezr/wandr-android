@@ -20,6 +20,7 @@ import com.kotlin.wandr.ui.feature.home.HomeRoute
 import com.kotlin.wandr.ui.feature.profile.ProfileRoute
 import com.kotlin.wandr.ui.components.map.WandrMap
 import com.kotlin.wandr.ui.feature.map.MapRoute
+import com.kotlin.wandr.ui.feature.analytics.ActivityInsightsRoute
 import com.kotlin.wandr.ui.feature.analytics.LoadTimeRoute
 import com.kotlin.wandr.ui.feature.analytics.QuestDropoffRoute
 import com.kotlin.wandr.ui.feature.analytics.StepResponseRoute
@@ -81,6 +82,9 @@ data object QuestDropoffDestination
 
 @Serializable
 data object LoadTimeDestination
+
+@Serializable
+data object ActivityInsightsDestination
 
 @Serializable
 data object StepResponseDestination
@@ -254,6 +258,10 @@ fun WandrNavHost(
                     navController.openTab(tab)
                 },
 
+                onOpenActivityInsights = {
+                    navController.navigate(ActivityInsightsDestination)
+                },
+
                 onOpenTeamAnalytics =
                     if (BuildConfig.DEBUG) {
                         {
@@ -379,6 +387,10 @@ fun WandrNavHost(
 
         composable<LoadTimeDestination> {
             LoadTimeRoute(onBack = { navController.popBackStack() })
+        }
+
+        composable<ActivityInsightsDestination> {
+            ActivityInsightsRoute(onBack = { navController.popBackStack() })
         }
 
         composable<StepResponseDestination> {
