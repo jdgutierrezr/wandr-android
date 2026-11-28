@@ -11,9 +11,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import com.kotlin.wandr.BuildConfig
 import com.kotlin.wandr.ui.components.MainTab
 import com.kotlin.wandr.ui.feature.auth.LoginRoute
+import com.kotlin.wandr.ui.feature.developer.DeveloperScreen
 import com.kotlin.wandr.ui.feature.auth.SignUpRoute
 import com.kotlin.wandr.ui.feature.events.ExploreRoute
 import com.kotlin.wandr.ui.feature.home.HomeRoute
@@ -21,6 +21,8 @@ import com.kotlin.wandr.ui.feature.profile.MyStatsRoute
 import com.kotlin.wandr.ui.feature.profile.ProfileRoute
 import com.kotlin.wandr.ui.components.map.WandrMap
 import com.kotlin.wandr.ui.feature.map.MapRoute
+import com.kotlin.wandr.ui.feature.analytics.ActivityInsightsRoute
+import com.kotlin.wandr.ui.feature.analytics.JournalPhotoLoadRoute
 import com.kotlin.wandr.ui.feature.analytics.LoadTimeRoute
 import com.kotlin.wandr.ui.feature.analytics.QuestDropoffRoute
 import com.kotlin.wandr.ui.feature.analytics.StepResponseRoute
@@ -33,6 +35,7 @@ import com.kotlin.wandr.ui.feature.session.SessionViewModel
 import com.kotlin.wandr.ui.feature.session.SplashRoute
 import com.kotlin.wandr.domain.model.SessionState
 import kotlinx.serialization.Serializable
+import com.kotlin.wandr.ui.feature.sponsoredquest.SponsoredQuestRoute
 
 
 // =============================================================
@@ -63,6 +66,8 @@ data object ProfileDestination
 @Serializable
 data object MyStatsDestination
 
+@Serializable
+data object SponsoredQuestDestination
 
 // =============================================================
 // QUEST / PROGRESS
@@ -86,6 +91,15 @@ data object QuestDropoffDestination
 
 @Serializable
 data object LoadTimeDestination
+
+@Serializable
+data object JournalPhotoLoadDestination
+
+@Serializable
+data object ActivityInsightsDestination
+
+@Serializable
+data object DeveloperDestination
 
 @Serializable
 data object StepResponseDestination
@@ -311,6 +325,12 @@ fun WandrNavHost(
 
                 onOpenPhotoJournal = {
                     navController.navigate(PhotoJournalDestination)
+                onOpenDeveloperView = {
+                    navController.navigate(DeveloperDestination)
+                },
+
+                onOpenSponsoredQuest = {
+                    navController.navigate(SponsoredQuestDestination)
                 },
             )
         }
@@ -397,8 +417,41 @@ fun WandrNavHost(
             LoadTimeRoute(onBack = { navController.popBackStack() })
         }
 
+        composable<JournalPhotoLoadDestination> {
+            JournalPhotoLoadRoute(onBack = { navController.popBackStack() })
+        }
+
         composable<MyStatsDestination> {
             MyStatsRoute(onBack = { navController.popBackStack() })
+        }
+
+        composable<SponsoredQuestDestination> {
+            SponsoredQuestRoute(
+                onBack = {
+                    navController.popBackStack()
+                },
+                onOpenQuest = { questId ->
+                    navController.navigate(
+                        QuestDetailDestination(questId)
+                    )
+                },
+            )
+        }
+
+        composable<DeveloperDestination> {
+            DeveloperScreen(
+                onBack = { navController.popBackStack() },
+                onOpenLoadTime = { navController.navigate(LoadTimeDestination) },
+                onOpenStepResponse = { navController.navigate(StepResponseDestination) },
+                onOpenLowUseCategories = { navController.navigate(LowUseCategoriesDestination) },
+                onOpenQuestDropoff = { navController.navigate(QuestDropoffDestination) },
+                onOpenActivityInsights = { navController.navigate(ActivityInsightsDestination) },
+                onOpenJournalPhotoLoad = { navController.navigate(JournalPhotoLoadDestination) },
+            )
+        }
+
+        composable<ActivityInsightsDestination> {
+            ActivityInsightsRoute(onBack = { navController.popBackStack() })
         }
 
         composable<StepResponseDestination> {

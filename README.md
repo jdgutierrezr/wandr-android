@@ -59,9 +59,12 @@ docs/                        Architecture documentation
    SUPABASE_URL=https://cugtwwqqxczwtkfkubrf.supabase.co
    SUPABASE_PUBLISHABLE_KEY=sb_publishable_YPjvNLSqznQitYTinqvabg_p8V5e8-i
    MAPS_API_KEY=<your key>
+   DEV_PASSWORD=<password of the developer view>
    ```
 
    The Maps key is created in Google Cloud Console with **Maps SDK for Android** enabled. Without it the map screen stays blank.
+
+   `DEV_PASSWORD` opens Profile → Developer view, where the business question reports are. Ask the team for it. Without it that view cannot be opened.
 
 2. Open the project in Android Studio and let Gradle sync.
 3. Run the `app` configuration on an emulator or device.
