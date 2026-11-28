@@ -29,12 +29,17 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kotlin.wandr.domain.model.StepResponseTime
 import com.kotlin.wandr.ui.components.BadgeStyle
+import com.kotlin.wandr.ui.components.OfflineNotice
 import com.kotlin.wandr.ui.components.SecondaryButton
 import com.kotlin.wandr.ui.components.SectionLabel
 import com.kotlin.wandr.ui.components.StatusBadge
 import com.kotlin.wandr.ui.components.WandrCard
 import com.kotlin.wandr.ui.components.WandrTopBar
 import com.kotlin.wandr.ui.theme.WandrTheme
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 @Composable
 fun StepResponseRoute(
@@ -106,6 +111,9 @@ fun StepResponseScreen(
                 verticalArrangement = Arrangement.spacedBy(WandrTheme.spacing.md),
                 modifier = Modifier.fillMaxSize().padding(padding),
             ) {
+                state.savedAtMillis?.let { savedAt ->
+                    item { OfflineNotice("Offline · showing the report saved on ${SAVED_AT.format(Instant.ofEpochMilli(savedAt))}") }
+                }
                 item { StatusBadge(text = "Internal · team analytics (BQ2, Type 1)", style = BadgeStyle.Neutral) }
                 item { AnswerCard(steps.first()) }
                 item { SectionLabel("All steps", trailing = "${steps.size} steps") }
@@ -173,3 +181,5 @@ private fun StepResponseScreenPreview() {
         )
     }
 }
+
+private val SAVED_AT = DateTimeFormatter.ofPattern("d MMM, HH:mm", Locale.US).withZone(ZoneId.systemDefault())

@@ -1,5 +1,7 @@
 package com.kotlin.wandr.domain.model
 
+import kotlinx.serialization.Serializable
+
 data class RecommendationLoadTime(
     val requests: Int,
     val avgMs: Int?,
@@ -8,6 +10,7 @@ data class RecommendationLoadTime(
     val cacheAvgMs: Int?,
 )
 
+@Serializable
 data class StepResponseTime(
     val questId: String,
     val questTitle: String,
