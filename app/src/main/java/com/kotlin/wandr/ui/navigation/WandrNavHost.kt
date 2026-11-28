@@ -1,5 +1,9 @@
 package com.kotlin.wandr.ui.navigation
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -138,6 +142,10 @@ fun WandrNavHost(
     NavHost(
         navController = navController,
         startDestination = SplashDestination,
+        enterTransition = { fadeIn() },
+        exitTransition = { ExitTransition.KeepUntilTransitionsFinished },
+        popEnterTransition = { EnterTransition.None },
+        popExitTransition = { fadeOut() },
     ) {
 
 

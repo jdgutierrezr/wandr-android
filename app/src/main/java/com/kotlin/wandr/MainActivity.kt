@@ -23,5 +23,6 @@ class MainActivity : ComponentActivity() {
                 WandrNavHost(map = wandrMap)
             }
         }
+        window.setBackgroundDrawable(null)
     }
 }
