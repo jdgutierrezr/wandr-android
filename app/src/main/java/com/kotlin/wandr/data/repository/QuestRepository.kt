@@ -368,6 +368,9 @@ class QuestRepositoryImpl @Inject constructor(
     }
 
     private suspend fun refreshActive() {
+        // read before downloading: an action sent while we download is already gone from the queue
+        // but the server answer may not have it yet
+        val pendingBefore = pendingDao.all()
         val rows = remote.activeCompletions().map { it.toRows() }
         questDao.replaceActive(
             completions = rows.map { it.completion },
@@ -375,7 +378,7 @@ class QuestRepositoryImpl @Inject constructor(
             done = rows.flatMap { it.done },
         )
         // the server does not know yet what was done offline
-        pendingDao.all().forEach { applyLocally(it) }
+        (pendingBefore + pendingDao.all()).distinctBy { it.id }.forEach { applyLocally(it) }
     }
 
     private companion object {
