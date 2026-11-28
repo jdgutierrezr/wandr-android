@@ -16,6 +16,12 @@ import com.kotlin.wandr.data.local.FileMyStatsCache
 import com.kotlin.wandr.data.local.MyStatsCache
 import com.kotlin.wandr.data.repository.MyStatsRepository
 import com.kotlin.wandr.data.repository.MyStatsRepositoryImpl
+import com.kotlin.wandr.data.local.ActivityInsightsCache
+import com.kotlin.wandr.data.local.FileActivityInsightsCache
+import com.kotlin.wandr.data.local.PendingOpenStore
+import com.kotlin.wandr.data.local.PreferencesPendingOpenStore
+import com.kotlin.wandr.data.repository.ActivityInsightsRepository
+import com.kotlin.wandr.data.repository.ActivityInsightsRepositoryImpl
 import com.kotlin.wandr.data.repository.AnalyticsRepository
 import com.kotlin.wandr.data.repository.AnalyticsRepositoryImpl
 import com.kotlin.wandr.data.repository.AuthRepository
@@ -97,6 +103,9 @@ abstract class RepositoryModule {
     @Binds abstract fun bindStorageRepository(impl: StorageRepositoryImpl): StorageRepository
     @Binds abstract fun bindPlaceRepository(impl: PlaceRepositoryImpl): PlaceRepository
     @Binds abstract fun bindEventRepository(impl: EventRepositoryImpl): EventRepository
+    @Binds abstract fun bindActivityInsightsCache(impl: FileActivityInsightsCache): ActivityInsightsCache
+    @Binds abstract fun bindActivityInsightsRepository(impl: ActivityInsightsRepositoryImpl): ActivityInsightsRepository
+    @Binds abstract fun bindPendingOpenStore(impl: PreferencesPendingOpenStore): PendingOpenStore
     @Binds abstract fun bindAnalyticsRepository(impl: AnalyticsRepositoryImpl): AnalyticsRepository
     @Binds abstract fun bindDropoffCache(impl: FileDropoffCache): DropoffCache
     @Binds abstract fun bindLowUseCategoriesCache(impl: FileLowUseCategoriesCache): LowUseCategoriesCache

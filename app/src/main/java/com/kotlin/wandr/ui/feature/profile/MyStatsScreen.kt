@@ -35,10 +35,9 @@ import com.kotlin.wandr.domain.model.MonthCount
 import com.kotlin.wandr.domain.model.MyStats
 import com.kotlin.wandr.domain.model.TimeSlot
 import com.kotlin.wandr.domain.model.TimeSlotShare
-import com.kotlin.wandr.ui.components.BadgeStyle
+import com.kotlin.wandr.ui.components.OfflineNotice
 import com.kotlin.wandr.ui.components.SecondaryButton
 import com.kotlin.wandr.ui.components.SectionLabel
-import com.kotlin.wandr.ui.components.StatusBadge
 import com.kotlin.wandr.ui.components.WandrCard
 import com.kotlin.wandr.ui.components.WandrTopBar
 import com.kotlin.wandr.ui.theme.WandrTheme
@@ -95,7 +94,7 @@ fun MyStatsScreen(
                 modifier = Modifier.fillMaxSize().padding(padding),
             ) {
                 if (state.isShowingSaved) {
-                    item { SavedStatsBadge(stats.calculatedAtMillis) }
+                    item { SavedStatsNotice(stats.calculatedAtMillis) }
                 }
                 if (stats.completed == 0) {
                     item { SecondaryText("Complete your first quest to see your stats.") }
@@ -112,11 +111,11 @@ fun MyStatsScreen(
 }
 
 @Composable
-private fun SavedStatsBadge(calculatedAtMillis: Long) {
+private fun SavedStatsNotice(calculatedAtMillis: Long) {
     val date = Instant.ofEpochMilli(calculatedAtMillis)
         .atZone(ZoneId.systemDefault())
         .format(SAVED_DATE_FORMAT)
-    StatusBadge(text = "Offline · calculated on $date", style = BadgeStyle.Neutral)
+    OfflineNotice("Offline · calculated on $date")
 }
 
 @Composable

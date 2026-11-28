@@ -81,11 +81,7 @@ fun ProfileRoute(
     onSignedOut: () -> Unit,
     onSelectTab: (MainTab) -> Unit,
     onOpenMyStats: () -> Unit,
-    /** Debug builds only: opens the BQ8 abandonment funnel (internal team analytics). */
-    onOpenTeamAnalytics: (() -> Unit)? = null,
-    onOpenLoadTime: (() -> Unit)? = null,
-    onOpenStepResponse: (() -> Unit)? = null,
-    onOpenLowUseCategories: (() -> Unit)? = null,
+    onOpenDeveloperView: () -> Unit,
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -114,10 +110,7 @@ fun ProfileRoute(
         onSignOut = viewModel::signOut,
         onSelectTab = onSelectTab,
         onOpenMyStats = onOpenMyStats,
-        onOpenTeamAnalytics = onOpenTeamAnalytics,
-        onOpenLoadTime = onOpenLoadTime,
-        onOpenStepResponse = onOpenStepResponse,
-        onOpenLowUseCategories = onOpenLowUseCategories,
+        onOpenDeveloperView = onOpenDeveloperView,
     )
 }
 
@@ -130,10 +123,7 @@ fun ProfileScreen(
     onSignOut: () -> Unit,
     onSelectTab: (MainTab) -> Unit,
     onOpenMyStats: () -> Unit = {},
-    onOpenTeamAnalytics: (() -> Unit)? = null,
-    onOpenLoadTime: (() -> Unit)? = null,
-    onOpenStepResponse: (() -> Unit)? = null,
-    onOpenLowUseCategories: (() -> Unit)? = null,
+    onOpenDeveloperView: () -> Unit = {},
     todayIndex: Int = LocalDate.now(BOGOTA).dayOfWeek.value - 1,
 ) {
     val profile = state.profile
@@ -220,24 +210,7 @@ fun ProfileScreen(
                 items(state.history, key = { "${it.questId}-${it.completedAt}" }) { CompletedQuestRow(it) }
             }
 
-            // Internal tool, only in debug builds (same idea as "Design system (debug)" on Login)
-            if (onOpenTeamAnalytics != null) {
-                item { LinkButton(text = "Team analytics · BQ8 funnel (debug)", onClick = onOpenTeamAnalytics) }
-            }
-            if (onOpenLoadTime != null) {
-                item { LinkButton(text = "Team analytics · BQ1 load time (debug)", onClick = onOpenLoadTime) }
-            }
-            if (onOpenStepResponse != null) {
-                item { LinkButton(text = "Team analytics · BQ2 step response (debug)", onClick = onOpenStepResponse) }
-            }
-            if (onOpenLowUseCategories != null) {
-                item {
-                    LinkButton(
-                        text = "Team analytics · BQ7 low-use categories (debug)",
-                        onClick = onOpenLowUseCategories
-                    )
-                }
-            }
+            item { LinkButton(text = "Developer view", onClick = onOpenDeveloperView) }
         }
     }
 }

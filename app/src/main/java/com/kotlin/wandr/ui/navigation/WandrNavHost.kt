@@ -11,9 +11,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import com.kotlin.wandr.BuildConfig
 import com.kotlin.wandr.ui.components.MainTab
 import com.kotlin.wandr.ui.feature.auth.LoginRoute
+import com.kotlin.wandr.ui.feature.developer.DeveloperScreen
 import com.kotlin.wandr.ui.feature.auth.SignUpRoute
 import com.kotlin.wandr.ui.feature.events.ExploreRoute
 import com.kotlin.wandr.ui.feature.home.HomeRoute
@@ -21,6 +21,7 @@ import com.kotlin.wandr.ui.feature.profile.MyStatsRoute
 import com.kotlin.wandr.ui.feature.profile.ProfileRoute
 import com.kotlin.wandr.ui.components.map.WandrMap
 import com.kotlin.wandr.ui.feature.map.MapRoute
+import com.kotlin.wandr.ui.feature.analytics.ActivityInsightsRoute
 import com.kotlin.wandr.ui.feature.analytics.LoadTimeRoute
 import com.kotlin.wandr.ui.feature.analytics.QuestDropoffRoute
 import com.kotlin.wandr.ui.feature.analytics.StepResponseRoute
@@ -85,6 +86,12 @@ data object QuestDropoffDestination
 
 @Serializable
 data object LoadTimeDestination
+
+@Serializable
+data object ActivityInsightsDestination
+
+@Serializable
+data object DeveloperDestination
 
 @Serializable
 data object StepResponseDestination
@@ -262,48 +269,9 @@ fun WandrNavHost(
                     navController.navigate(MyStatsDestination)
                 },
 
-                onOpenTeamAnalytics =
-                    if (BuildConfig.DEBUG) {
-                        {
-                            navController.navigate(
-                                QuestDropoffDestination
-                            )
-                        }
-                    } else {
-                        null
-                    },
-
-                onOpenLoadTime =
-                    if (BuildConfig.DEBUG) {
-                        {
-                            navController.navigate(
-                                LoadTimeDestination
-                            )
-                        }
-                    } else {
-                        null
-                    },
-
-                onOpenStepResponse =
-                    if (BuildConfig.DEBUG) {
-                        {
-                            navController.navigate(
-                                StepResponseDestination
-                            )
-                        }
-                    } else {
-                        null
-                    },
-                onOpenLowUseCategories =
-                    if (BuildConfig.DEBUG) {
-                        {
-                            navController.navigate(
-                                LowUseCategoriesDestination
-                            )
-                        }
-                    } else {
-                        null
-                    },
+                onOpenDeveloperView = {
+                    navController.navigate(DeveloperDestination)
+                },
             )
         }
 
@@ -391,6 +359,21 @@ fun WandrNavHost(
 
         composable<MyStatsDestination> {
             MyStatsRoute(onBack = { navController.popBackStack() })
+        }
+
+        composable<DeveloperDestination> {
+            DeveloperScreen(
+                onBack = { navController.popBackStack() },
+                onOpenLoadTime = { navController.navigate(LoadTimeDestination) },
+                onOpenStepResponse = { navController.navigate(StepResponseDestination) },
+                onOpenLowUseCategories = { navController.navigate(LowUseCategoriesDestination) },
+                onOpenQuestDropoff = { navController.navigate(QuestDropoffDestination) },
+                onOpenActivityInsights = { navController.navigate(ActivityInsightsDestination) },
+            )
+        }
+
+        composable<ActivityInsightsDestination> {
+            ActivityInsightsRoute(onBack = { navController.popBackStack() })
         }
 
         composable<StepResponseDestination> {

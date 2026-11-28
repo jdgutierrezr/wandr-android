@@ -34,6 +34,7 @@ android {
 
         buildConfigField("String", "SUPABASE_URL", "\"${secret("SUPABASE_URL")}\"")
         buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"${secret("SUPABASE_PUBLISHABLE_KEY")}\"")
+        buildConfigField("String", "DEV_PASSWORD", "\"${secret("DEV_PASSWORD")}\"")
         // Read by the Google Maps SDK from the Manifest
         manifestPlaceholders["MAPS_API_KEY"] = secret("MAPS_API_KEY")
     }
