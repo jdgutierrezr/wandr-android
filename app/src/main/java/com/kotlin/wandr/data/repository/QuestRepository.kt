@@ -277,7 +277,6 @@ class QuestRepositoryImpl @Inject constructor(
                 pendingDao.addAttempt(action.id)
                 return@withLock SyncResult.RETRY
             }
-            // sent, or the server rejected it for good (e.g. "Quest is not in progress")
             pendingDao.delete(action.id)
             action.photoFile?.let { photoStore.delete(it) }
         }
