@@ -7,6 +7,7 @@ object PendingActionType {
     const val START = "start"
     const val COMPLETE = "complete"
     const val ABANDON = "abandon"
+    const val DELETE = "delete"
 }
 
 @Entity(tableName = "pending_quest_actions")

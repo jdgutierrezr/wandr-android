@@ -241,6 +241,17 @@ class ActiveQuestViewModel @Inject constructor(
         }
     }
 
+    fun deleteQuest(questId: String) {
+        if (_uiState.value.abandoningQuestId != null) return
+        _uiState.update { it.copy(abandoningQuestId = questId, errorMessage = null) }
+        viewModelScope.launch {
+            val result = questRepository.deleteQuest(questId)
+            _uiState.update {
+                it.copy(abandoningQuestId = null, errorMessage = result.exceptionOrNull()?.appError?.message)
+            }
+        }
+    }
+
     fun onResultShown() = _uiState.update { it.copy(lastResult = null) }
 
     fun onErrorShown() = _uiState.update { it.copy(errorMessage = null) }

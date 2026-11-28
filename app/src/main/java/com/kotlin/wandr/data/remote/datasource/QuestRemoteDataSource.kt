@@ -102,6 +102,11 @@ class QuestRemoteDataSource @Inject constructor(
 
     suspend fun abandonQuest(questId: String): CompletionDto =
         supabase.postgrest.rpc("abandon_quest", buildJsonObject { put("p_quest_id", questId) }).decodeAs()
+
+    // also takes back the XP if it was completed
+    suspend fun deleteQuest(questId: String) {
+        supabase.postgrest.rpc("delete_quest", buildJsonObject { put("p_quest_id", questId) })
+    }
 }
 
 @Singleton

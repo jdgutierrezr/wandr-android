@@ -63,6 +63,7 @@ fun QuestDetailSheet(
                         onDismiss()
                         onOpenTracker(questId)
                     },
+                    onDelete = viewModel::deleteQuest,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }

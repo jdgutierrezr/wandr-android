@@ -53,6 +53,18 @@ interface QuestDao {
         deletePendingCompletionFor(questId)
     }
 
+    @Query("DELETE FROM quest_objective_completions WHERE completionId IN (SELECT id FROM quest_completions WHERE questId = :questId)")
+    suspend fun deleteProgressFor(questId: String)
+
+    @Query("DELETE FROM quest_completions WHERE questId = :questId")
+    suspend fun deleteCompletionsFor(questId: String)
+
+    @Transaction
+    suspend fun deleteAllFor(questId: String) {
+        deleteProgressFor(questId)
+        deleteCompletionsFor(questId)
+    }
+
     @Query("SELECT distanceKm FROM quests WHERE id = :questId")
     suspend fun distanceOf(questId: String): Double?
 

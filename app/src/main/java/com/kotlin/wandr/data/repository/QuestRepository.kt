@@ -86,6 +86,9 @@ interface QuestRepository {
     /** Without internet it is saved on the phone and sent later. */
     suspend fun abandonQuest(questId: String): Result<Unit>
 
+    /** Erases the progress: the quest goes back to not started and does not count as given up. */
+    suspend fun deleteQuest(questId: String): Result<Unit>
+
     fun pendingObjectiveIds(): Flow<Set<String>>
 
     suspend fun syncPending(): SyncResult
@@ -265,6 +268,20 @@ class QuestRepositoryImpl @Inject constructor(
         queue(PendingQuestActionEntity(type = PendingActionType.ABANDON, questId = questId, createdAtMillis = clock.millis()))
     }
 
+    override suspend fun deleteQuest(questId: String): Result<Unit> = safeCall {
+        if (!mustQueue()) {
+            try {
+                remote.deleteQuest(questId)
+                questDao.deleteAllFor(questId)
+                refreshActive()
+                return@safeCall
+            } catch (e: Exception) {
+                if (!e.isNetworkError()) throw e
+            }
+        }
+        queue(PendingQuestActionEntity(type = PendingActionType.DELETE, questId = questId, createdAtMillis = clock.millis()))
+    }
+
     override fun pendingObjectiveIds(): Flow<Set<String>> =
         pendingDao.observeAll().map { actions -> actions.mapNotNull { it.objectiveId }.toSet() }
 
@@ -289,6 +306,7 @@ class QuestRepositoryImpl @Inject constructor(
         when (action.type) {
             PendingActionType.START -> remote.startQuest(action.questId)
             PendingActionType.ABANDON -> remote.abandonQuest(action.questId)
+            PendingActionType.DELETE -> remote.deleteQuest(action.questId)
             PendingActionType.COMPLETE -> {
                 val objectiveId = action.objectiveId ?: return
                 val photo = action.photoFile?.let { photoStore.read(it) }
@@ -331,6 +349,7 @@ class QuestRepositoryImpl @Inject constructor(
                 questDao.upsertObjectiveCompletions(listOf(ObjectiveCompletionEntity(completionId, objectiveId)))
             }
             PendingActionType.ABANDON -> questDao.deletePendingFor(action.questId)
+            PendingActionType.DELETE -> questDao.deleteAllFor(action.questId)
         }
     }
 

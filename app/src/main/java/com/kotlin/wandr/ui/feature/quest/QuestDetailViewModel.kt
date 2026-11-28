@@ -26,6 +26,7 @@ data class QuestDetailUiState(
     val isInProgress: Boolean = false,
     val isCompleted: Boolean = false,
     val isStarting: Boolean = false,
+    val isDeleting: Boolean = false,
     val errorMessage: String? = null,
     val startedQuestId: String? = null,
 )
@@ -99,6 +100,23 @@ class QuestDetailViewModel @Inject constructor(
                         )
                     }
                 }
+        }
+    }
+
+    fun deleteQuest() {
+        val id = questId ?: return
+        if (_uiState.value.isDeleting) return
+        _uiState.update { it.copy(isDeleting = true, errorMessage = null) }
+        viewModelScope.launch {
+            val result = questRepository.deleteQuest(id)
+            _uiState.update {
+                it.copy(
+                    isDeleting = false,
+                    isCompleted = if (result.isSuccess) false else it.isCompleted,
+                    isInProgress = if (result.isSuccess) false else it.isInProgress,
+                    errorMessage = result.exceptionOrNull()?.appError?.message,
+                )
+            }
         }
     }
 
