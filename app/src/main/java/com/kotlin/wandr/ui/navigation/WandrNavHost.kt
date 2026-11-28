@@ -35,6 +35,7 @@ import com.kotlin.wandr.ui.feature.session.SplashRoute
 import com.kotlin.wandr.domain.model.SessionState
 import kotlinx.serialization.Serializable
 import com.kotlin.wandr.ui.feature.sponsoredquest.SponsoredQuestRoute
+import com.kotlin.wandr.ui.feature.notifications.NotificationsRoute
 
 
 // =============================================================
@@ -68,6 +69,8 @@ data object MyStatsDestination
 @Serializable
 data object SponsoredQuestDestination
 
+@Serializable
+data object NotificationsDestination
 // =============================================================
 // QUEST / PROGRESS
 // =============================================================
@@ -233,8 +236,19 @@ fun WandrNavHost(
                 onSelectTab = { tab ->
                     navController.openTab(tab)
                 },
+
                 onOpenTracker = { questId ->
-                    navController.navigate(ActiveQuestDestination(questId))
+                    navController.navigate(
+                        ActiveQuestDestination(questId)
+                    )
+                },
+
+                onOpenNotifications = {
+                    navController.navigate(
+                        NotificationsDestination
+                    ) {
+                        launchSingleTop = true
+                    }
                 },
             )
         }
@@ -385,6 +399,15 @@ fun WandrNavHost(
                     navController.navigate(
                         QuestDetailDestination(questId)
                     )
+                },
+            )
+        }
+
+        composable<NotificationsDestination> {
+
+            NotificationsRoute(
+                onBack = {
+                    navController.popBackStack()
                 },
             )
         }

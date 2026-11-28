@@ -67,7 +67,7 @@ import com.kotlin.wandr.ui.feature.quest.QuestDetailSheet
 import com.kotlin.wandr.ui.theme.WandrTheme
 import com.kotlin.wandr.ui.components.MainTab
 import com.kotlin.wandr.ui.components.WandrBottomBar
-
+import androidx.compose.material.icons.outlined.NotificationsNone
 
 // =============================================================
 // ROUTE
@@ -78,6 +78,7 @@ fun HomeRoute(
     viewModel: HomeViewModel = hiltViewModel(),
     onSelectTab: (MainTab) -> Unit = {},
     onOpenTracker: (questId: String) -> Unit = {},
+    onOpenNotifications: () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var openQuestId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -92,6 +93,7 @@ fun HomeRoute(
         onSkipMystery = viewModel::skipMysteryQuest,
         onSelectTab = onSelectTab,
         onOpenQuest = { openQuestId = it },
+        onOpenNotifications = onOpenNotifications,
     )
 
     openQuestId?.let { id ->
@@ -118,6 +120,7 @@ fun HomeScreen(
     onSkipMystery: () -> Unit,
     onSelectTab: (MainTab) -> Unit = {},
     onOpenQuest: (String) -> Unit = {},
+    onOpenNotifications: () -> Unit = {},
 ) {
     Box(
         modifier = Modifier
@@ -145,6 +148,8 @@ fun HomeScreen(
                 locationSource = state.locationSource,
                 onRefresh = onRefresh,
                 onOpenProfile = { onSelectTab(MainTab.PROFILE) },
+                unreadNotificationCount = state.unreadNotificationCount,
+                onOpenNotifications = onOpenNotifications,
             )
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -308,6 +313,8 @@ private fun HomeHeader(
     locationSource: UserLocation.Source?,
     onRefresh: () -> Unit,
     onOpenProfile: () -> Unit,
+    unreadNotificationCount: Int,
+    onOpenNotifications: () -> Unit,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -373,6 +380,45 @@ private fun HomeHeader(
                 modifier = Modifier.size(26.dp),
                 tint = MaterialTheme.colorScheme.primary,
             )
+        }
+
+        IconButton(
+            onClick = onOpenNotifications,
+        ) {
+
+            Box(
+                modifier = Modifier.size(28.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+
+                Icon(
+                    imageVector = Icons.Outlined.NotificationsNone,
+
+                    contentDescription =
+                        if (unreadNotificationCount > 0) {
+                            "Notifications, $unreadNotificationCount unread"
+                        } else {
+                            "Notifications"
+                        },
+
+                    modifier = Modifier.size(28.dp),
+
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+
+                if (unreadNotificationCount > 0) {
+
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .size(9.dp)
+                            .background(
+                                color = MaterialTheme.colorScheme.error,
+                                shape = CircleShape,
+                            ),
+                    )
+                }
+            }
         }
 
         IconButton(
