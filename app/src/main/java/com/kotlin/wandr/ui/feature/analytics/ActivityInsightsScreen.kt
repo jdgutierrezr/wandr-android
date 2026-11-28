@@ -1,17 +1,25 @@
 package com.kotlin.wandr.ui.feature.analytics
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.Group
+import androidx.compose.material.icons.outlined.WorkOutline
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -21,18 +29,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kotlin.wandr.domain.model.ActivityInsights
 import com.kotlin.wandr.domain.model.CommonValue
 import com.kotlin.wandr.domain.model.GroupSummary
-import com.kotlin.wandr.ui.components.BadgeStyle
 import com.kotlin.wandr.ui.components.OfflineNotice
 import com.kotlin.wandr.ui.components.SecondaryButton
 import com.kotlin.wandr.ui.components.SectionLabel
-import com.kotlin.wandr.ui.components.StatusBadge
 import com.kotlin.wandr.ui.components.WandrCard
 import com.kotlin.wandr.ui.components.WandrTopBar
 import com.kotlin.wandr.ui.theme.WandrTheme
@@ -41,7 +51,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val REPORT_DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM HH:mm", Locale.US)
+private val REPORT_DATE_FORMAT = DateTimeFormatter.ofPattern("d MMM yyyy 'at' h:mm a", Locale.US)
 
 @Composable
 fun ActivityInsightsRoute(
@@ -62,7 +72,7 @@ fun ActivityInsightsScreen(
     Scaffold(
         topBar = {
             WandrTopBar(
-                title = "Activity insights",
+                title = "Inactive users",
                 onBack = onBack,
                 actions = {
                     IconButton(onClick = onRefresh, enabled = !state.isLoading) {
@@ -88,77 +98,157 @@ fun ActivityInsightsScreen(
             }
             else -> LazyColumn(
                 contentPadding = PaddingValues(horizontal = WandrTheme.spacing.screen, vertical = WandrTheme.spacing.lg),
-                verticalArrangement = Arrangement.spacedBy(WandrTheme.spacing.md),
+                verticalArrangement = Arrangement.spacedBy(WandrTheme.spacing.lg),
                 modifier = Modifier.fillMaxSize().padding(padding),
             ) {
                 if (state.isShowingSaved) {
-                    item { OfflineNotice("Offline · calculated on ${formatDate(report.calculatedAtMillis)}") }
+                    item { OfflineNotice("Could not update the analysis. Showing the saved one.") }
                 }
-                item { StatusBadge(text = "Internal · team analytics (BQ9, Type 3)", style = BadgeStyle.Neutral) }
-                item { UsersCard(report) }
+                item { InactiveCountCard(report) }
+                item { InCommonCard(report.inactive) }
                 item { ComparisonCard(report.inactive, report.active) }
+                item {
+                    Text(
+                        "Updated ${formatDate(report.calculatedAtMillis)}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = WandrTheme.colors.textSecondary,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun UsersCard(report: ActivityInsights) {
-    val total = report.inactive.users + report.active.users
-    WandrCard(modifier = Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(WandrTheme.spacing.sm)) {
-            SectionLabel("Inactive for 14 days or more")
-            Text("${report.inactive.users} of $total users", style = MaterialTheme.typography.titleLarge)
+private fun InactiveCountCard(report: ActivityInsights) {
+    val inactive = report.inactive.users
+    val total = inactive + report.active.users
+    InsightsCard {
+        SectionLabel("Not opened in 2 weeks")
+        Row(horizontalArrangement = Arrangement.spacedBy(WandrTheme.spacing.sm)) {
+            Text(
+                "$inactive",
+                style = MaterialTheme.typography.displayMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.alignByBaseline(),
+            )
+            Text(
+                "of $total users",
+                style = MaterialTheme.typography.titleMedium,
+                color = WandrTheme.colors.textSecondary,
+                modifier = Modifier.alignByBaseline(),
+            )
         }
+        val fraction = if (total == 0) 0f else inactive.toFloat() / total
+        Box(Modifier.fillMaxWidth().height(6.dp).background(WandrTheme.colors.border, CircleShape)) {
+            Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().background(MaterialTheme.colorScheme.primary, CircleShape))
+        }
+    }
+}
+
+@Composable
+private fun InCommonCard(inactive: GroupSummary) {
+    InsightsCard {
+        SectionLabel("What they have in common")
+        TraitRow(Icons.Outlined.Group, "Age range", inactive.ageRange.label())
+        TraitRow(Icons.Outlined.WorkOutline, "Occupation", inactive.occupation.label())
+        TraitRow(Icons.Outlined.GridView, "Favorite category", inactive.topCategory.label())
+    }
+}
+
+@Composable
+private fun TraitRow(icon: ImageVector, label: String, value: String) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(WandrTheme.spacing.md),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Text(value, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
     }
 }
 
 @Composable
 private fun ComparisonCard(inactive: GroupSummary, active: GroupSummary) {
-    WandrCard(modifier = Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(WandrTheme.spacing.md)) {
-            ComparisonRow("", "Inactive", "Active")
-            HorizontalDivider(color = WandrTheme.colors.border)
-            ComparisonRow("Age range", inactive.ageRange.label(), active.ageRange.label())
-            ComparisonRow("Occupation", inactive.occupation.label(), active.occupation.label())
-            ComparisonRow(
-                "Notifications off",
-                "${inactive.notificationsOffPercent}%",
-                "${active.notificationsOffPercent}%",
-            )
-            ComparisonRow("Channel", inactive.notificationChannel.label(), active.notificationChannel.label())
-            ComparisonRow("Top category", inactive.topCategory.label(), active.topCategory.label())
-            ComparisonRow(
-                "Completed quests (avg)",
-                formatAverage(inactive.averageCompleted),
-                formatAverage(active.averageCompleted),
-            )
-            ComparisonRow(
-                "Abandoned quests (avg)",
-                formatAverage(inactive.averageAbandoned),
-                formatAverage(active.averageAbandoned),
-            )
+    InsightsCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SectionLabel("Inactive vs active", modifier = Modifier.weight(1f))
+            ColumnTitle("Inactive", MaterialTheme.colorScheme.primary)
+            ColumnTitle("Active", WandrTheme.colors.textSecondary)
         }
+        ComparisonRow(
+            "Notifications off",
+            "${inactive.notificationsOffPercent}%",
+            "${active.notificationsOffPercent}%",
+        )
+        ComparisonRow(
+            "Never finished a quest",
+            "${inactive.neverFinishedPercent}%",
+            "${active.neverFinishedPercent}%",
+        )
+        ComparisonRow(
+            "Abandon more than finish",
+            "${inactive.abandonMorePercent}%",
+            "${active.abandonMorePercent}%",
+        )
+        ComparisonRow(
+            "Avg. quests completed",
+            formatAverage(inactive.averageCompleted),
+            formatAverage(active.averageCompleted),
+        )
     }
+}
+
+/** Width of the Inactive and Active columns, so the titles and numbers line up. */
+private val ValueColumnWidth = 72.dp
+
+@Composable
+private fun ColumnTitle(text: String, color: Color) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelMedium,
+        color = color,
+        textAlign = TextAlign.End,
+        modifier = Modifier.width(ValueColumnWidth),
+    )
 }
 
 @Composable
 private fun ComparisonRow(label: String, inactive: String, active: String) {
-    Row(horizontalArrangement = Arrangement.spacedBy(WandrTheme.spacing.sm), modifier = Modifier.fillMaxWidth()) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         Text(
-            label,
-            style = MaterialTheme.typography.bodySmall,
-            color = WandrTheme.colors.textSecondary,
-            modifier = Modifier.weight(1f),
+            inactive,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary,
+            textAlign = TextAlign.End,
+            modifier = Modifier.width(ValueColumnWidth),
         )
-        Text(inactive, style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
-        Text(active, style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
+        Text(
+            active,
+            style = MaterialTheme.typography.titleMedium,
+            color = WandrTheme.colors.textSecondary,
+            textAlign = TextAlign.End,
+            modifier = Modifier.width(ValueColumnWidth),
+        )
     }
 }
 
-/** "in_app" with 40 → "In app (40%)". */
+@Composable
+private fun InsightsCard(content: @Composable () -> Unit) {
+    WandrCard(modifier = Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(WandrTheme.spacing.md)) { content() }
+    }
+}
+
+/** "student" → "Student". */
 private fun CommonValue?.label(): String =
-    if (this == null) "—" else "${value.replace('_', ' ').replaceFirstChar { it.uppercase() }} ($percent%)"
+    this?.value?.replaceFirstChar { it.uppercase() } ?: "—"
 
 private fun formatAverage(value: Double): String = String.format(Locale.US, "%.1f", value)
 
@@ -177,11 +267,13 @@ private fun CenteredColumn(padding: PaddingValues, content: @Composable () -> Un
 @Preview(showBackground = true)
 @Composable
 private fun ActivityInsightsScreenPreview() {
-    val group = GroupSummary(8, CommonValue("18-24", 50), CommonValue("student", 40), 62,
-        CommonValue("in_app", 38), CommonValue("park", 45), 1.4, 0.8)
+    val inactive = GroupSummary(12, CommonValue("45+", 42), CommonValue("employee", 40), 25,
+        CommonValue("culture", 45), 50, 8, 2.2)
+    val active = inactive.copy(users = 5, notificationsOffPercent = 0, neverFinishedPercent = 20,
+        abandonMorePercent = 0, averageCompleted = 4.0)
     WandrTheme {
         ActivityInsightsScreen(
-            state = ActivityInsightsUiState(isLoading = false, report = ActivityInsights(group, group, 0)),
+            state = ActivityInsightsUiState(isLoading = false, report = ActivityInsights(inactive, active, 0)),
             onBack = {},
             onRefresh = {},
         )

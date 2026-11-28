@@ -65,7 +65,6 @@ class ActivityInsightsRepositoryImpl @Inject constructor(
                     ageRange = profile.ageRange,
                     occupation = profile.occupation,
                     notificationsEnabled = profile.notificationsEnabled ?: true,
-                    notificationChannel = profile.notificationChannel,
                     completedQuests = quests?.completedCount ?: 0,
                     abandonedQuests = quests?.abandonedCount ?: 0,
                     topCategory = quests?.topCategory,

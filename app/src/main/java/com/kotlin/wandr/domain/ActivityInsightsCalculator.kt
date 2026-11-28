@@ -23,10 +23,10 @@ private fun summarize(group: List<UserActivity>) = GroupSummary(
     ageRange = mostCommon(group.mapNotNull { it.ageRange }),
     occupation = mostCommon(group.mapNotNull { it.occupation }),
     notificationsOffPercent = percent(group.count { !it.notificationsEnabled }, group.size),
-    notificationChannel = mostCommon(group.mapNotNull { it.notificationChannel }),
     topCategory = mostCommon(group.mapNotNull { it.topCategory }),
+    neverFinishedPercent = percent(group.count { it.completedQuests == 0 }, group.size),
+    abandonMorePercent = percent(group.count { it.abandonedQuests > it.completedQuests }, group.size),
     averageCompleted = group.map { it.completedQuests }.averageOrZero(),
-    averageAbandoned = group.map { it.abandonedQuests }.averageOrZero(),
 )
 
 /** Ties are broken by name. The percentage is over the users that have a value. */

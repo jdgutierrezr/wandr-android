@@ -9,7 +9,6 @@ data class UserActivity(
     val ageRange: String?,
     val occupation: String?,
     val notificationsEnabled: Boolean,
-    val notificationChannel: String?,
     val completedQuests: Int,
     val abandonedQuests: Int,
     val topCategory: String?,
@@ -25,10 +24,11 @@ data class GroupSummary(
     val ageRange: CommonValue?,
     val occupation: CommonValue?,
     val notificationsOffPercent: Int,
-    val notificationChannel: CommonValue?,
     val topCategory: CommonValue?,
+    val neverFinishedPercent: Int,
+    /** Users that abandoned more quests than they completed. */
+    val abandonMorePercent: Int,
     val averageCompleted: Double,
-    val averageAbandoned: Double,
 )
 
 /** BQ9 report: inactive users compared with active ones. Also saved to show it offline. */

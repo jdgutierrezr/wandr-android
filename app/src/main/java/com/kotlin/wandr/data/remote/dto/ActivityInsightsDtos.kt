@@ -10,7 +10,6 @@ data class Bq9ProfileDto(
     @SerialName("age_range") val ageRange: String? = null,
     val occupation: String? = null,
     @SerialName("notifications_enabled") val notificationsEnabled: Boolean? = null,
-    @SerialName("notification_channel") val notificationChannel: String? = null,
 )
 
 /** Row of `bq9_user_last_open()`. */
