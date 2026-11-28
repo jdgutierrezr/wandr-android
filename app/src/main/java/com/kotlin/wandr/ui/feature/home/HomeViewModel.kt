@@ -168,6 +168,8 @@ class HomeViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(HomeUiState())
 
+    private var mysteryStarted = false
+
     val uiState: StateFlow<HomeUiState> =
         _uiState.asStateFlow()
 
@@ -273,6 +275,7 @@ class HomeViewModel @Inject constructor(
     // =========================================================
 
     fun refresh() {
+        mysteryStarted = false
         refreshTrigger.update { it + 1 }
 
         refreshNotifications(
@@ -554,7 +557,12 @@ class HomeViewModel @Inject constructor(
                  * Once regular activities are loaded,
                  * load Mystery Quest independently.
                  */
-                loadMysteryQuests()
+                // only the first time: the list also updates when a quest is opened,
+                // and reloading here hid the quest the user had revealed
+                if (!mysteryStarted) {
+                    mysteryStarted = true
+                    loadMysteryQuests()
+                }
             }
         }
     }
@@ -565,6 +573,9 @@ class HomeViewModel @Inject constructor(
 
     private fun loadMysteryQuests() {
         viewModelScope.launch {
+
+            // a finished quest can't be done again, so it is never the mystery
+            val taken = runCatching { questRepository.completedQuestIds().first() }.getOrDefault(emptySet())
 
             val state = _uiState.value
             val energyLevel = state.mysteryEnergyLevel
@@ -590,7 +601,7 @@ class HomeViewModel @Inject constructor(
                     it.copy(
                         recommendations = freshRecommendations.map { dto ->
                             dto.toRecommendedQuest()
-                        }.shuffled(),
+                        }.filterNot { it.quest.id in taken }.shuffled(),
                         mysteryQuestIndex = 0,
                         mysteryRevealed = false,
                         isLoadingMystery = false,
@@ -615,7 +626,7 @@ class HomeViewModel @Inject constructor(
                         it.copy(
                             recommendations = latestRecommendations.map { dto ->
                                 dto.toRecommendedQuest()
-                            }.shuffled(),
+                            }.filterNot { it.quest.id in taken }.shuffled(),
                             mysteryQuestIndex = 0,
                             mysteryRevealed = false,
                             isLoadingMystery = false,
@@ -665,7 +676,7 @@ class HomeViewModel @Inject constructor(
                             it.copy(
                                 recommendations = recommendations.map { dto ->
                                     dto.toRecommendedQuest()
-                                }.shuffled(),
+                                }.filterNot { it.quest.id in taken }.shuffled(),
                                 mysteryQuestIndex = 0,
                                 mysteryRevealed = false,
                                 isLoadingMystery = false,
@@ -684,7 +695,7 @@ class HomeViewModel @Inject constructor(
                                 it.copy(
                                     recommendations = latestRecommendations.map { dto ->
                                         dto.toRecommendedQuest()
-                                    }.shuffled(),
+                                    }.filterNot { it.quest.id in taken }.shuffled(),
                                     mysteryQuestIndex = 0,
                                     mysteryRevealed = false,
                                     isLoadingMystery = false,
@@ -712,7 +723,7 @@ class HomeViewModel @Inject constructor(
                         it.copy(
                             recommendations = latestRecommendations.map { dto ->
                                 dto.toRecommendedQuest()
-                            }.shuffled(),
+                            }.filterNot { it.quest.id in taken }.shuffled(),
                             mysteryQuestIndex = 0,
                             mysteryRevealed = false,
                             isLoadingMystery = false,
